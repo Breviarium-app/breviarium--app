@@ -226,4 +226,10 @@ export const RELEASE_NOTES: Record<string, ReleaseNote[]> = {
             text: "Tus intenciones de oración, el Diario y los Escrutes también se sincronizan con tu cuenta",
         },
     ],
+    "3.5.1": [
+        {
+            icon: roseOutline,
+            text: "Nueva oración: Salve Regina, en español y latín",
+        },
+    ],
 };
