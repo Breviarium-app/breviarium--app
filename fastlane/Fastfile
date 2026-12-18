@@ -72,6 +72,27 @@ private_lane :tag_build do
   end
 end
 
+# Both platforms promote the build of the checked-out release tag, never "whatever is latest".
+# Run it from the tag that `make release` created (CI: "Use workflow from" -> that tag).
+private_lane :ensure_release_tag do |options|
+  tag = "v#{app_version}-#{build_number}"
+  git = "git -C #{APP_ROOT.shellescape}"
+  at_head = `#{git} tag --points-at HEAD`.split
+  unless at_head.include?(tag)
+    UI.user_error!("HEAD is not the release tag #{tag}. Check it out first: git checkout #{tag}")
+  end
+  newer = `#{git} tag --list 'v*-*'`.split.map { |t| t[/-(\d+)\z/, 1]&.to_i }.compact.select { |n| n > build_number }
+  if newer.any? && options[:allow_old].to_s != "true"
+    UI.user_error!("Build #{newer.max} is newer than #{build_number}. Promote that one, or pass allow_old:true to promote #{tag} anyway.")
+  end
+  UI.success("Promoting #{tag}")
+end
+
+desc "Check that HEAD is the latest release tag, i.e. what promote would use (changes nothing)"
+lane :check_release do |options|
+  ensure_release_tag(options)
+end
+
 desc "Check that credentials and files are in place (uploads nothing)"
 lane :doctor do
   %w[ASC_KEY_PATH PLAY_JSON_KEY_PATH ANDROID_KEYSTORE_PATH].each do |name|
@@ -168,8 +189,9 @@ end
 
 desc "Submit the TestFlight build for App Review, released automatically on approval"
 lane :ios_promote do |options|
+  ensure_release_tag(options)
   key = asc_key
-  number = (options[:build_number] || build_number).to_s
+  number = build_number.to_s
   Dir.mktmpdir do |metadata|
     deliver(
       api_key: key,
@@ -187,12 +209,14 @@ lane :ios_promote do |options|
   end
 end
 
-desc "Promote the Play internal release to production at 100%"
-lane :android_promote do
+desc "Promote this build's Play internal release to production at 100%"
+lane :android_promote do |options|
+  ensure_release_tag(options)
   upload_to_play_store(
     json_key: env_path("PLAY_JSON_KEY_PATH"),
     track: "internal",
     track_promote_to: "production",
+    version_code: build_number.to_s,
     release_status: "completed",
     skip_upload_apk: true,
     skip_upload_aab: true,
@@ -204,7 +228,8 @@ lane :android_promote do
 end
 
 desc "Promote both platforms to production"
-lane :promote do
-  ios_promote
-  android_promote
+lane :promote do |options|
+  ensure_release_tag(options)
+  ios_promote(options)
+  android_promote(options)
 end

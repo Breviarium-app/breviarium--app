@@ -4,8 +4,8 @@ name: Promote to production
 #   iOS:     submits the TestFlight build for App Review, released automatically on approval
 #   Android: promotes the Play internal release to production at 100%
 #
-# Run it from the release tag ("Use workflow from" -> Tags -> vX.Y.Z-BUILD) so the version and
-# build number match the build that was uploaded.
+# Run it from the release tag ("Use workflow from" -> Tags -> vX.Y.Z-BUILD). Both platforms promote
+# exactly that build, and the lanes fail if HEAD is not that tag or if a newer build exists.
 #
 # Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_BASE64 (the .p8, base64), PLAY_JSON_BASE64 (the service account JSON, base64)
 on:
@@ -32,6 +32,10 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          # all tags, so the lane can tell whether a newer build exists
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
