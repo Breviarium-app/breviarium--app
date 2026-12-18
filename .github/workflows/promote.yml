@@ -1,0 +1,67 @@
+name: Promote to production
+
+# Promotes what `make release` already uploaded; it builds nothing.
+#   iOS:     submits the TestFlight build for App Review, released automatically on approval
+#   Android: promotes the Play internal release to production at 100%
+#
+# Run it from the release tag ("Use workflow from" -> Tags -> vX.Y.Z-BUILD) so the version and
+# build number match the build that was uploaded.
+#
+# Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_BASE64 (the .p8, base64), PLAY_JSON_BASE64 (the service account JSON, base64)
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Platform to promote'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - ios
+          - android
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    name: Promote ${{ inputs.platform }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+
+      - name: Write store credentials
+        env:
+          ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
+          PLAY_JSON_BASE64: ${{ secrets.PLAY_JSON_BASE64 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          echo -n "$ASC_KEY_BASE64" | base64 --decode > "$RUNNER_TEMP/keys/asc.p8"
+          echo -n "$PLAY_JSON_BASE64" | base64 --decode > "$RUNNER_TEMP/keys/play.json"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/keys/asc.p8" >> "$GITHUB_ENV"
+          echo "PLAY_JSON_KEY_PATH=$RUNNER_TEMP/keys/play.json" >> "$GITHUB_ENV"
+
+      - name: Promote
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          case "${{ inputs.platform }}" in
+            ios) lane=ios_promote ;;
+            android) lane=android_promote ;;
+            *) lane=promote ;;
+          esac
+          bundle exec fastlane "$lane"
+
+      - name: Remove credentials
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"

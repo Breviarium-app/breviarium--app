@@ -29,3 +29,9 @@ dist-ssr
 deploy
 .env.prod
 .env
+# fastlane / release builds
+vendor/
+/build
+fastlane/report.xml
+fastlane/README.md
+.bundle/

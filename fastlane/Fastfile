@@ -1,0 +1,210 @@
+# Releases for the Breviarium app (Capacitor: iOS + Android).
+#
+#   fastlane beta       build and upload to TestFlight and the Play internal track
+#   fastlane promote    submit the iOS build for review (auto release) and promote Android to production
+#
+# Per platform: ios_beta, android_beta, ios_promote, android_promote. See `make help`.
+# Credentials come from fastlane/.env (see .env.example) locally, or from the environment in CI.
+
+require "json"
+require "tmpdir"
+require "fileutils"
+
+APP_ROOT = File.expand_path("..", __dir__)
+GRADLE_FILE = File.join(APP_ROOT, "android/app/build.gradle")
+PBXPROJ_FILE = File.join(APP_ROOT, "ios/App/App.xcodeproj/project.pbxproj")
+LOCALE = "es-ES"
+WHATS_NEW_FILE = File.join(APP_ROOT, "distribution/whatsnew-#{LOCALE}")
+PLAY_CHANGELOG_LIMIT = 500
+
+default_platform(:ios)
+
+def app_version
+  JSON.parse(File.read(File.join(APP_ROOT, "package.json")))["version"]
+end
+
+def build_number
+  File.read(GRADLE_FILE)[/^\s*versionCode\s+(\d+)/, 1].to_i
+end
+
+def whats_new
+  UI.user_error!("#{WHATS_NEW_FILE} not found: write the release notes first") unless File.exist?(WHATS_NEW_FILE)
+  File.read(WHATS_NEW_FILE).strip
+end
+
+def env_path(name)
+  File.expand_path(ENV.fetch(name) { UI.user_error!("#{name} is not set (see fastlane/.env.example)") })
+end
+
+def asc_key
+  app_store_connect_api_key(
+    key_id: ENV.fetch("ASC_KEY_ID") { UI.user_error!("ASC_KEY_ID is not set") },
+    issuer_id: ENV.fetch("ASC_ISSUER_ID") { UI.user_error!("ASC_ISSUER_ID is not set") },
+    key_filepath: env_path("ASC_KEY_PATH"),
+    in_house: false
+  )
+end
+
+def require_java_21
+  out = `java -version 2>&1`.lines.first.to_s
+  UI.user_error!("Java 21 is required, found: #{out.strip} (sdk use java 21.0.5-oracle)") unless out.include?('"21.')
+end
+
+private_lane :bump do
+  ensure_git_status_clean
+  sh(File.join(APP_ROOT, "scripts/bump-version.sh"))
+  git_commit(
+    path: [GRADLE_FILE, PBXPROJ_FILE],
+    message: "chore: bump build number to #{build_number} (#{app_version})"
+  )
+end
+
+private_lane :build_web do
+  sh("cd #{APP_ROOT.shellescape} && pnpm install --frozen-lockfile && pnpm run build")
+end
+
+private_lane :tag_build do
+  tag = "v#{app_version}-#{build_number}"
+  if git_tag_exists(tag: tag)
+    UI.message("Tag #{tag} already exists")
+  else
+    add_git_tag(tag: tag)
+  end
+end
+
+desc "Check that credentials and files are in place (uploads nothing)"
+lane :doctor do
+  %w[ASC_KEY_PATH PLAY_JSON_KEY_PATH ANDROID_KEYSTORE_PATH].each do |name|
+    path = env_path(name)
+    UI.user_error!("#{name}: #{path} does not exist") unless File.exist?(path)
+    UI.success("#{name} ok")
+  end
+  %w[ASC_KEY_ID ASC_ISSUER_ID ANDROID_KEY_ALIAS ANDROID_KEYSTORE_PASSWORD].each do |name|
+    UI.user_error!("#{name} is empty") if ENV[name].to_s.strip.empty?
+    UI.success("#{name} ok")
+  end
+  notes = whats_new
+  UI.user_error!("Play release notes are #{notes.length} chars, the limit is #{PLAY_CHANGELOG_LIMIT}") if notes.length > PLAY_CHANGELOG_LIMIT
+  UI.success("Release notes ok (#{notes.length} chars)")
+  require_java_21
+  UI.success("Java 21 ok")
+end
+
+desc "Build the iOS app and upload it to TestFlight"
+lane :ios_beta do |options|
+  asc_key
+  bump unless options[:skip_bump]
+  build_web unless options[:skip_web]
+  sh("cd #{APP_ROOT.shellescape} && npx cap sync ios")
+
+  key_args = "-authenticationKeyPath #{env_path('ASC_KEY_PATH').shellescape} " \
+             "-authenticationKeyID #{ENV['ASC_KEY_ID']} -authenticationKeyIssuerID #{ENV['ASC_ISSUER_ID']}"
+  build_app(
+    workspace: File.join(APP_ROOT, "ios/App/App.xcworkspace"),
+    scheme: "App",
+    configuration: "Release",
+    # Explicit options: with automatic signing gym can't infer a provisioning profile mapping and
+    # fails the export. Xcode picks the distribution cert and profile, using the API key.
+    export_options: {
+      method: "app-store-connect",
+      teamID: CredentialsManager::AppfileConfig.try_fetch_value(:team_id),
+      signingStyle: "automatic",
+      destination: "export"
+    },
+    output_directory: File.join(APP_ROOT, "build/ios"),
+    output_name: "Breviarium.ipa",
+    # gym passes xcargs to both the archive and the export step
+    xcargs: "-allowProvisioningUpdates #{key_args}"
+  )
+  # Processing on Apple's side takes a while: the build shows up in TestFlight a few minutes later.
+  upload_to_testflight(skip_waiting_for_build_processing: true)
+  tag_build unless options[:skip_tag]
+end
+
+desc "Build the Android bundle and upload it to the Play internal track"
+lane :android_beta do |options|
+  require_java_21
+  notes = whats_new
+  UI.user_error!("Play release notes are #{notes.length} chars, the limit is #{PLAY_CHANGELOG_LIMIT}") if notes.length > PLAY_CHANGELOG_LIMIT
+  json_key = env_path("PLAY_JSON_KEY_PATH")
+  bump unless options[:skip_bump]
+  build_web unless options[:skip_web]
+  sh("cd #{APP_ROOT.shellescape} && npx cap sync android")
+
+  gradle(
+    task: "bundle",
+    build_type: "Release",
+    project_dir: File.join(APP_ROOT, "android"),
+    gradle_path: "./gradlew"
+  )
+
+  Dir.mktmpdir do |metadata|
+    changelogs = File.join(metadata, "android", LOCALE, "changelogs")
+    FileUtils.mkdir_p(changelogs)
+    File.write(File.join(changelogs, "#{build_number}.txt"), notes)
+    upload_to_play_store(
+      json_key: json_key,
+      track: "internal",
+      aab: File.join(APP_ROOT, "android/app/build/outputs/bundle/release/app-release.aab"),
+      release_status: "completed",
+      metadata_path: File.join(metadata, "android"),
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+  tag_build unless options[:skip_tag]
+end
+
+desc "Build and upload both platforms (TestFlight + Play internal), one shared build number"
+lane :beta do
+  require_java_21
+  bump
+  build_web
+  ios_beta(skip_bump: true, skip_web: true, skip_tag: true)
+  android_beta(skip_bump: true, skip_web: true, skip_tag: true)
+  tag_build
+end
+
+desc "Submit the TestFlight build for App Review, released automatically on approval"
+lane :ios_promote do |options|
+  key = asc_key
+  number = (options[:build_number] || build_number).to_s
+  Dir.mktmpdir do |metadata|
+    deliver(
+      api_key: key,
+      app_version: app_version,
+      build_number: number,
+      metadata_path: metadata,
+      release_notes: { LOCALE => whats_new },
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      submit_for_review: true,
+      automatic_release: true,
+      run_precheck_before_submit: false,
+      force: true
+    )
+  end
+end
+
+desc "Promote the Play internal release to production at 100%"
+lane :android_promote do
+  upload_to_play_store(
+    json_key: env_path("PLAY_JSON_KEY_PATH"),
+    track: "internal",
+    track_promote_to: "production",
+    release_status: "completed",
+    skip_upload_apk: true,
+    skip_upload_aab: true,
+    skip_upload_metadata: true,
+    skip_upload_changelogs: true,
+    skip_upload_images: true,
+    skip_upload_screenshots: true
+  )
+end
+
+desc "Promote both platforms to production"
+lane :promote do
+  ios_promote
+  android_promote
+end

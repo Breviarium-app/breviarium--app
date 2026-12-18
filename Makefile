@@ -1,11 +1,16 @@
 current-dir := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 SHELL = /bin/sh
 
+# fastlane runs on the Homebrew Ruby (the system one is too old), gems live in vendor/bundle
+export PATH := /opt/homebrew/opt/ruby/bin:$(PATH)
+FASTLANE = bundle exec fastlane
+
 help: ## show make targets
 	@awk 'BEGIN {FS = ":.*?## "} /[a-zA-Z_-]+:.*?## / {sub("\\\\n",sprintf("\n%22c"," "), $$2);printf " \033[36m%-20s\033[0m  %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 install: ## install deps
 	@pnpm i
+	@bundle install
 
 run: ## build package
 	@pnpm run dev
@@ -44,14 +49,26 @@ sync-ios: ## sync current data to ios folder
 sync-all: build
 	npx cap sync
 
-check-java-version: ## check java version
-	@cd deploy && ./check-java-version.sh
+bump-version: ## bump Android versionCode and iOS build number (no commit)
+	./scripts/bump-version.sh
 
-bump-version: ## bump Android versionCode and iOS build number
-	cd deploy && ./bump-version.sh
+doctor: ## check release credentials and files (uploads nothing)
+	@$(FASTLANE) doctor
 
-build-release-android: check-java-version bump-version sync-android ## build release for Android
-	cd deploy && ./build-release-android.sh
+release: ## build and upload iOS (TestFlight) and Android (Play internal)
+	@$(FASTLANE) beta
 
-build-release-ios: sync-ios ## build release for iOS
-	cd deploy && ./build-release-ios.sh
+release-ios: ## build and upload iOS to TestFlight
+	@$(FASTLANE) ios_beta
+
+release-android: ## build and upload Android to the Play internal track
+	@$(FASTLANE) android_beta
+
+promote: ## submit iOS for review (auto release) and promote Android to production
+	@$(FASTLANE) promote
+
+promote-ios: ## submit the TestFlight build for App Review
+	@$(FASTLANE) ios_promote
+
+promote-android: ## promote the Play internal release to production
+	@$(FASTLANE) android_promote
