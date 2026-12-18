@@ -57,7 +57,6 @@ onTextsUpdated(() => queryClient.invalidateQueries());
 // The downloaded texts (if any) must be in place before the first prayer is read
 Promise.all([router.isReady(), initTexts()]).then(() => {
     app.mount('#app')
-    // perpetualCalendar(2025).then(console.log)
 })
 
 welcomeMsg();

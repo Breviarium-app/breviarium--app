@@ -321,7 +321,7 @@ const startTimer = async () => {
   try {
     await Haptics.impact({style: ImpactStyle.Medium});
   } catch (e) {
-    console.log('Haptics not available');
+    console.debug('Haptics not available');
   }
 };
 
@@ -355,7 +355,7 @@ const pauseTimer = async () => {
   try {
     await Haptics.impact({style: ImpactStyle.Light});
   } catch (e) {
-    console.log('Haptics not available');
+    console.debug('Haptics not available');
   }
 };
 
@@ -369,7 +369,7 @@ const resumeTimer = async () => {
   try {
     await Haptics.impact({style: ImpactStyle.Light});
   } catch (e) {
-    console.log('Haptics not available');
+    console.debug('Haptics not available');
   }
 };
 
@@ -392,7 +392,7 @@ const stopTimer = async () => {
   try {
     await Haptics.impact({style: ImpactStyle.Light});
   } catch (e) {
-    console.log('Haptics not available');
+    console.debug('Haptics not available');
   }
 };
 
@@ -406,7 +406,7 @@ const timerComplete = async () => {
   try {
     await Haptics.notification({type: NotificationType.Success});
   } catch (e) {
-    console.log('Haptics not available');
+    console.debug('Haptics not available');
   }
 
   completionInProgress = false;

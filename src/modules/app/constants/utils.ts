@@ -191,15 +191,3 @@ export async function rankTranslate(rankCode: string) {
     return rank;
 }
 
-// TODO: do this
-// export async function isEvenLiturgicalYear(): Promise<boolean> {
-//     let result: boolean = false;
-//     await useBreviariumStore().getLiturgyInformation().then((data) => {
-//         console.log(data)
-//         if (data.calendar?.endOfLiturgycalSeason) {
-//             result = data?.calendar?.endOfLiturgycalSeason?.split('-')[0] % 2 == 0;
-//         }
-//     });
-//     console.log("easter?", result)
-//     return result;
-// }

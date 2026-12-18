@@ -8,16 +8,6 @@ export const bibleStore = defineStore('bible', () => {
 
     const bibleLibrary = new Bible();
     const all_bible = bibleLibrary.bible;
-    // var storage = localStorage.getItem("all_bible")
-
-    // if (storage) {
-    //     data = JSON.parse(storage)
-    //     console.log("CACHED")
-    // } else {
-    //     data = all_bible
-    //     // TODO: download and get from remote link
-    //     localStorage.setItem("all_bible", JSON.stringify(all_bible))
-    // }
 
     const dictionary: object = all_bible;
     const keys = Object.keys(all_bible)
@@ -34,14 +24,11 @@ export const bibleStore = defineStore('bible', () => {
     const allVersiculums = (): resultBible[] => {
         let result: resultBible[] = []
         for (const key of keys) {
-            // console.log(key)
             var book = getBook(key)
             const chapters = book['chapters']
             for (const chapter of chapters) {
-                // console.log("chapter", chapter)
                 var versiculumResult = chapter.verses
                 if (versiculumResult) {
-                    // console.log("VERSES", versiculumResult)
                     var versiculos = Object.keys(versiculumResult)
                     for (const versiculosKey in versiculos) {
                         if (versiculumResult[versiculosKey]) {
@@ -51,7 +38,6 @@ export const bibleStore = defineStore('bible', () => {
                                 v: versiculosKey,
                                 content: versiculumResult[versiculosKey]
                             }
-                            // console.log(verseItem)
                             result.push(verseItem)
                         }
                     }
@@ -64,7 +50,6 @@ export const bibleStore = defineStore('bible', () => {
     const getBookByAbreviation = (abreviation: string): any => {
         let result: resultBible[] = []
         for (const key of keys) {
-            // console.log(key)
             var book = getBook(key)
             if (book.abreviacion === abreviation) return key
 

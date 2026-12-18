@@ -49,7 +49,7 @@
 
 <script lang="ts" setup>
 import {buildLocalDate, rankTranslate} from "@/modules/app/constants/utils.ts";
-import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
+import {computed, onBeforeUnmount, onMounted, ref} from "vue";
 import {createGesture, type Gesture, IonButton, IonDatetime, IonHeader, IonIcon, IonModal, IonToolbar} from "@ionic/vue";
 import CircleLiturgicalColor from "@/modules/app/components/atoms/CircleLiturgicalColor.vue";
 import HapticsService from "@/modules/app/services/HapticsService.ts";
@@ -88,9 +88,7 @@ async function onDateChange(event: any) {
   } catch (e) {
   }
 
-  console.log(event.detail.value);
   const newDate = event.detail.value;
-  console.log("new date", newDate)
   datetimeModel.value = newDate;
   const selectedDate = parseIsoDateString(newDate);
   await updateLiturgy(selectedDate);
@@ -214,9 +212,6 @@ onMounted(async () => {
 
 onBeforeUnmount(() => gesture?.destroy());
 
-watch(datetimeModel, async (newDate) => {
-  console.log("datetimeModel", newDate);
-});
 </script>
 
 <style scoped>
