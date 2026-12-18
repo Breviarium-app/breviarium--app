@@ -41,6 +41,17 @@
   "bible_name": "Bible",
   "bibleSubtitle": "Pray with the word of God",
   "version": "Version",
+  "texts": {
+    "title": "Liturgy texts",
+    "hint": "They update by themselves over the internet, without waiting for a new app version. Tap to check now.",
+    "check": "Check",
+    "checking": "Checking…",
+    "version": "Version {version}",
+    "updated": "Updated",
+    "up_to_date": "Up to date",
+    "needs_app_update": "Update the app",
+    "failed": "Couldn't check"
+  },
   "settings": {
     "title": "Settings",
     "theme": "Theme",
@@ -75,7 +86,8 @@
       "text_to_speech": "Read aloud",
       "appearance": "Appearance",
       "general": "General",
-      "alerts": "Notifications"
+      "alerts": "Notifications",
+      "texts": "Texts"
     },
     "hints": {
       "laudes_and_evangelium": "Adds the Gospel of the day to Lauds, after the responsory.",

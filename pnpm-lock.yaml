@@ -90,6 +90,9 @@ importers:
       '@vitejs/plugin-vue':
         specifier: ^5.1.3
         version: 5.2.4(vite@6.4.1(@types/node@25.0.3))(vue@3.5.44(typescript@5.9.3))
+      fake-indexeddb:
+        specifier: ^6.2.8
+        version: 6.2.8
       typescript:
         specifier: ^5.5.3
         version: 5.9.3
@@ -1643,6 +1646,10 @@ packages:
 
   exsolve@1.1.3:
     resolution: {integrity: sha512-kuzL9zherLQoqDeQaS55AiiIg1kb4KYXaSusTtgZTPlvKP2gGCI82LNmBNh5RjDVUXIcmgx+/Mx7vPwRzBbhJA==}
+
+  fake-indexeddb@6.2.8:
+    resolution: {integrity: sha512-mpVW/HLUqwKXJ6F/s0hMgdK1eQfM4ncTHDioNGHWL0WKV3VcZCoZq1NKgboBbAge07aRCO7L48yziKssL59XEQ==}
+    engines: {node: '>=18'}
 
   fast-fifo@1.3.2:
     resolution: {integrity: sha512-/d9sfos4yxzpwkDkuN7k2SqFKtYNmCTzgfEpz82x34IM9/zc8KGxQoXg1liNC/izpRM/MBdt44Nmx41ZWqk+FQ==}
@@ -4910,6 +4917,8 @@ snapshots:
   expect-type@1.3.0: {}
 
   exsolve@1.1.3: {}
+
+  fake-indexeddb@6.2.8: {}
 
   fast-fifo@1.3.2: {}
 

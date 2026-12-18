@@ -19,6 +19,8 @@ import {bibleTrailStore} from "@/modules/app/stores/bibleTrailStore.ts";
 import {useAlertsStore} from "@/modules/app/stores/alertsStore.ts";
 import {ALERT_KEYS} from "@/modules/app/constants/alerts.ts";
 import {useAccountStore} from "@/modules/account/stores/accountStore.ts";
+import TextsUpdateSetting from "@/modules/texts/TextsUpdateSetting.vue";
+import {textsStatus} from "@/modules/texts/runtime.ts";
 
 const {t} = useI18n();
 const settingsStore = useSettingsStore();
@@ -150,6 +152,13 @@ const updateLatinPrayers = async (value: boolean) => {
           <h2 class="section-title">{{ t('settings.sections.appearance') }}</h2>
           <div class="settings-group">
             <SelectorTheme/>
+          </div>
+        </section>
+
+        <section v-if="textsStatus.enabled">
+          <h2 class="section-title">{{ t('settings.sections.texts') }}</h2>
+          <div class="settings-group">
+            <TextsUpdateSetting/>
           </div>
         </section>
 

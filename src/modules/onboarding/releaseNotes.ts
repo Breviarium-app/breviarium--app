@@ -232,4 +232,18 @@ export const RELEASE_NOTES: Record<string, ReleaseNote[]> = {
             text: "Nueva oración: Salve Regina, en español y latín",
         },
     ],
+    "3.6.0": [
+        {
+            icon: cloudDoneOutline,
+            text: "Los textos de la liturgia se actualizan solos por internet, sin esperar a una nueva versión de la app",
+        },
+        {
+            icon: informationCircleOutline,
+            text: "Sigues pudiendo rezar sin conexión: los textos se guardan en tu dispositivo. Mira la versión y busca novedades en Ajustes > Textos",
+        },
+        {
+            icon: roseOutline,
+            text: "Nuevas oraciones: Sub tuum præsidium y Ave Maris Stella, en español y latín",
+        },
+    ],
 };

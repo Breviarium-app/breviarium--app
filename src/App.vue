@@ -12,6 +12,7 @@ import {useAlertsStore} from "@/modules/app/stores/alertsStore.ts";
 import {NotificationService} from "@/modules/app/services/NotificationService.ts";
 import {isEaster} from "@/modules/app/constants/utils.ts";
 import {useAccountStore} from "@/modules/account/stores/accountStore.ts";
+import {checkTextsAtStartup, checkTextsIfDue} from "@/modules/texts/runtime.ts";
 
 const store = useSettingsStore();
 const router = useRouter();
@@ -59,6 +60,13 @@ onMounted(() => {
   // seed or pull them right away.
   Promise.all([settingsLoaded, alertsLoaded]).then(() => accountStore.init()).catch(error => {
     console.error('Error initializing account:', error);
+  });
+
+  // Look for newer liturgy texts in the background: after startup and whenever the app comes back
+  checkTextsAtStartup();
+  CapacitorApp.addListener('resume', () => checkTextsIfDue());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkTextsIfDue();
   });
 
   CapacitorApp.addListener('appUrlOpen', (event) => {

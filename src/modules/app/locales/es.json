@@ -59,6 +59,17 @@
   "bibleSubtitle": "Reza con la palabra de Dios",
   "version": "Versión",
   "cycle": "Ciclo",
+  "texts": {
+    "title": "Textos de la liturgia",
+    "hint": "Se actualizan solos desde internet, sin esperar a una nueva versión de la app. Toca para buscar ahora.",
+    "check": "Buscar",
+    "checking": "Buscando…",
+    "version": "Versión {version}",
+    "updated": "Actualizados",
+    "up_to_date": "Al día",
+    "needs_app_update": "Actualiza la app",
+    "failed": "No se pudo comprobar"
+  },
   "settings": {
     "title": "Ajustes",
     "theme": "Tema",
@@ -93,7 +104,8 @@
       "text_to_speech": "Lectura en voz alta",
       "appearance": "Apariencia",
       "general": "General",
-      "alerts": "Notificaciones"
+      "alerts": "Notificaciones",
+      "texts": "Textos"
     },
     "hints": {
       "laudes_and_evangelium": "Incluye el Evangelio del día en Laudes, después del responsorio.",

@@ -13,9 +13,16 @@ import type {
 } from "breviarium";
 import Breviarium from "breviarium";
 import {useDateStore} from "@/modules/app/stores/useDateStore.ts";
+import {activeDataset} from "@/modules/texts/runtime.ts";
+import {watch} from "vue";
 
 export const useBreviariumStore = defineStore("breviarium", () => {
-    const breviarium = new Breviarium(useDateStore().getCurrentDate);
+    // Downloaded texts, if any (loaded before the app mounts); the bundled ones otherwise
+    const breviarium = new Breviarium(useDateStore().getCurrentDate, {dataset: activeDataset.value});
+    // A newer dataset downloaded while the app is open takes effect from the next call
+    watch(activeDataset, dataset => {
+        if (dataset) breviarium.setDataset(dataset);
+    });
 
     const setBreviariumDate = (date: Date): void => {
         breviarium.setDate(date);

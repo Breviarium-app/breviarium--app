@@ -80,6 +80,8 @@ const groups = computed(() => [
       {name: "Regina Coeli", route: "regina-coeli", description: "Sustituye al Ángelus en el tiempo pascual"},
       {name: "Acordaos", route: "acordaos", description: "Atribuida a san Bernardo de Claraval"},
       {name: "Salve Regina", route: "salve-regina", description: "Antífona mariana, en español y latín"},
+      {name: "Sub tuum præsidium", route: "sub-tuum-praesidium", description: "La oración mariana más antigua conocida, en español y latín"},
+      {name: "Ave Maris Stella", route: "ave-maris-stella", description: "Himno de Vísperas a la Virgen, en español y latín"},
     ],
   },
   {

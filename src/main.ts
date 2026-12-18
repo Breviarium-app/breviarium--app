@@ -26,6 +26,7 @@ import '@/modules/escrute/escrute.css'
 import '@/modules/account/account.css'
 import {i18n} from "@/modules/app/i18n.ts";
 import {welcomeMsg} from "@/modules/onboarding/welcome.ts";
+import {initTexts, onTextsUpdated} from "@/modules/texts/runtime.ts";
 
 const pinia = createPinia();
 
@@ -50,7 +51,11 @@ const app = createApp(App)
     .use(i18n)
     .use(router)
 
-router.isReady().then(() => {
+// Prayers already on screen were rendered from the previous texts
+onTextsUpdated(() => queryClient.invalidateQueries());
+
+// The downloaded texts (if any) must be in place before the first prayer is read
+Promise.all([router.isReady(), initTexts()]).then(() => {
     app.mount('#app')
     // perpetualCalendar(2025).then(console.log)
 })

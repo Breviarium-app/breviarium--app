@@ -38,6 +38,8 @@ import OracionPadrePioComponent
 import TreintenaSanJoseComponent
   from "@/modules/app/components/molecules/prayers/TreintenaSanJoseComponent.vue";
 import SalveReginaComponent from "@/modules/app/components/molecules/prayers/SalveReginaComponent.vue";
+import SubTuumPraesidioComponent from "@/modules/app/components/molecules/prayers/SubTuumPraesidioComponent.vue";
+import AveMarisStellaComponent from "@/modules/app/components/molecules/prayers/AveMarisStellaComponent.vue";
 
 const route = useRoute();
 
@@ -47,6 +49,8 @@ const prayers: Record<string, { title: string; component: any }> = {
   "regina-coeli": {title: "Regina Coeli", component: ReginaCoeliComponent},
   "acordaos": {title: "Acordaos", component: AcordaosComponent},
   "salve-regina": {title: "Salve Regina", component: SalveReginaComponent},
+  "sub-tuum-praesidium": {title: "Sub tuum præsidium", component: SubTuumPraesidioComponent},
+  "ave-maris-stella": {title: "Ave Maris Stella", component: AveMarisStellaComponent},
   "chaplet-divine-mercy": {title: "Coronilla de la Divina Misericordia", component: ChapletDivineMercyComponent},
   "litanies-humility": {title: "Letanías de la Humildad", component: LitaniesHumilityComponent},
   "litanies-holy-name-jesus": {title: "Letanías del Santo Nombre de Jesús", component: LitaniesHolyNameJesusComponent},
