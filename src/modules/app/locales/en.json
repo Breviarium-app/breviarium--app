@@ -2,6 +2,11 @@
   "title": "Breviarium",
   "home": "Home",
   "navigation": "Main navigation",
+  "massMorning": "Morning Mass",
+  "massVigil": "Evening Mass (Vigil)",
+  "massMidnight": "Midnight Mass",
+  "massDawn": "Mass at dawn",
+  "massDay": "Mass during the day",
   "landing": {
     "subtitle": "Liturgy of the Hours",
     "now": "Now",

@@ -245,5 +245,9 @@ export const RELEASE_NOTES: Record<string, ReleaseNote[]> = {
             icon: roseOutline,
             text: "Nuevas oraciones: Sub tuum præsidium y Ave Maris Stella, en español y latín",
         },
+        {
+            icon: bookOutline,
+            text: "Lecturas de las cuatro misas de Navidad: vigilia, medianoche, aurora y día",
+        },
     ],
 };

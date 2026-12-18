@@ -9,6 +9,12 @@
     </div>
 
 
+    <ion-segment v-if="masses.length > 1" v-model="selectedMass" class="mass-selector">
+      <ion-segment-button v-for="(mass, index) in masses" :key="mass.key" :value="index">
+        <ion-label>{{ t(mass.labelKey) }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
     <div v-for="item in lecturesBlocks">
       <ion-segment v-if="item.lectures.value.length > 1" v-model="item.selected.value">
         <!--  && item.lectures.value[1].texto -->
@@ -27,11 +33,12 @@
   </PrayerPage>
 </template>
 <script lang="ts" setup>
-import {onMounted, ref, watch} from "vue";
+import {computed, onMounted, ref, watch} from "vue";
 import PrayerPage from "@/modules/app/components/organism/PrayerPage.vue";
 import type {LecturesSchemaOutput} from "breviarium";
 import {formatText, formatTextLecture} from "@/modules/app/constants/formatText.ts";
 import {LectureTypes} from "@/modules/app/constants/types.ts";
+import {splitMasses, type MassLecture} from "@/modules/app/constants/masses.ts";
 import {useI18n} from 'vue-i18n'
 import {useBreviariumStore} from "@/modules/app/stores/breviarium.ts";
 import {rankTranslate} from "@/modules/app/constants/utils.ts";
@@ -84,25 +91,35 @@ const psalmLectures = ref<SingleLectureSchemaOutput[] | any[]>([]);
 const secondLectures = ref<SingleLectureSchemaOutput[] | any[]>([]);
 const gospelLectures = ref<SingleLectureSchemaOutput[] | any[]>([]);
 
-watch(prayers, () => {
+// Days with several Masses (Christmas): one selector, each Mass shows its own readings.
+const selectedMass = ref<number>(0);
+const allLecturas = computed<MassLecture[]>(() => (prayers.value ?? []).flatMap(p => p.lecturas as MassLecture[]));
+const masses = computed(() => splitMasses(allLecturas.value, prayers.value?.[0]?.id));
 
-  prayers.value?.forEach(prayer => {
-    prayer.lecturas.forEach(lecture => {
-      if ([LectureTypes.FIRST_LECTURE, LectureTypes.FIRST_LECTURE_ALTERNATIVE, LectureTypes.FIRST_LECTURE_CELEBRATION].includes(lecture.type as LectureTypes)) {
-        if (lecture.texto?.length > 0) firstLectures.value?.push(lecture)
-      }
-      if ([LectureTypes.PSALM, LectureTypes.PSALM_CELEBRATION].includes(lecture.type as LectureTypes)) {
-        if (lecture.texto?.length > 0) psalmLectures.value?.push(lecture)
-      }
-      if ([LectureTypes.SECOND_LECTURE, LectureTypes.SECOND_LECTURE_ALTERNATIVE, LectureTypes.SECOND_LECTURE_CELEBRATION].includes(lecture.type as LectureTypes)) {
-        if (lecture.texto?.length > 0) secondLectures.value?.push(lecture)
-      }
-      if ([LectureTypes.GOSPEL, LectureTypes.GOSPEL_SHORT, LectureTypes.GOSPEL_CELEBRATION, LectureTypes.GOSPEL_ALTERNATIVE_CELEBRATION].includes(lecture.type as LectureTypes)) {
-        if (lecture.texto?.length > 0) gospelLectures.value?.push(lecture)
-      }
-    })
-  });
-})
+function rebuild() {
+  firstLectures.value = [];
+  psalmLectures.value = [];
+  secondLectures.value = [];
+  gospelLectures.value = [];
+  selectedFirst.value = selectedPsalm.value = selectedSecond.value = selectedGospel.value = 0;
+  const lecturas = masses.value.length > 1 ? (masses.value[selectedMass.value]?.lecturas ?? []) : allLecturas.value;
+  lecturas.forEach(lecture => {
+    if ([LectureTypes.FIRST_LECTURE, LectureTypes.FIRST_LECTURE_ALTERNATIVE, LectureTypes.FIRST_LECTURE_CELEBRATION].includes(lecture.type as LectureTypes)) {
+      if (lecture.texto?.length > 0) firstLectures.value?.push(lecture)
+    }
+    if ([LectureTypes.PSALM, LectureTypes.PSALM_CELEBRATION].includes(lecture.type as LectureTypes)) {
+      if (lecture.texto?.length > 0) psalmLectures.value?.push(lecture)
+    }
+    if ([LectureTypes.SECOND_LECTURE, LectureTypes.SECOND_LECTURE_ALTERNATIVE, LectureTypes.SECOND_LECTURE_CELEBRATION].includes(lecture.type as LectureTypes)) {
+      if (lecture.texto?.length > 0) secondLectures.value?.push(lecture)
+    }
+    if ([LectureTypes.GOSPEL, LectureTypes.GOSPEL_SHORT, LectureTypes.GOSPEL_CELEBRATION, LectureTypes.GOSPEL_SHORT_CELEBRATION, LectureTypes.GOSPEL_ALTERNATIVE_CELEBRATION].includes(lecture.type as LectureTypes)) {
+      if (lecture.texto?.length > 0) gospelLectures.value?.push(lecture)
+    }
+  })
+}
+
+watch([prayers, selectedMass], rebuild)
 
 const lecturesBlocks = [
   {lectures: firstLectures, selected: selectedFirst, responseKey: 'theWordOfTheLord'},
@@ -112,6 +129,10 @@ const lecturesBlocks = [
 ]
 </script>
 <style lang="css" scoped>
+.mass-selector {
+  margin-bottom: 1em;
+}
+
 .lecture-block {
   margin-bottom: 1.5em;
 }
