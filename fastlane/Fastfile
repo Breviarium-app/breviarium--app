@@ -32,6 +32,15 @@ def whats_new
   File.read(WHATS_NEW_FILE).strip
 end
 
+# App Store Connect rejects emoji in "What's New" (e.g. 🌹 🎨 ✍), Google Play accepts them. The shared
+# notes file keeps the emoji for Android; iOS gets the same text without pictographs.
+def whats_new_ios
+  whats_new
+    .gsub(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/, "")
+    .lines.map { |line| line.strip }.join("\n")
+    .strip
+end
+
 def env_path(name)
   File.expand_path(ENV.fetch(name) { UI.user_error!("#{name} is not set (see fastlane/.env.example)") })
 end
@@ -198,7 +207,7 @@ lane :ios_promote do |options|
       app_version: app_version,
       build_number: number,
       metadata_path: metadata,
-      release_notes: { LOCALE => whats_new },
+      release_notes: { LOCALE => whats_new_ios },
       skip_binary_upload: true,
       skip_screenshots: true,
       submit_for_review: true,
