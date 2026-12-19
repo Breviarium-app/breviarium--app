@@ -17,3 +17,10 @@ export const FAILED_RETRY_MS = 15 * 60 * 1000;
 
 /** Delay after startup before checking, so it never competes with the first render. */
 export const STARTUP_CHECK_DELAY_MS = 3000;
+
+/** Minimum time between two manual checks (settings button), counted from the last successful check of any kind. */
+export const MANUAL_CHECK_MIN_INTERVAL_MS = 5 * 60 * 1000;
+
+/** How long until a manual check is allowed again: 0 when it already is. */
+export const manualCheckWaitMs = (lastCheckAt: number | undefined, now: number): number =>
+    lastCheckAt === undefined ? 0 : Math.max(0, lastCheckAt + MANUAL_CHECK_MIN_INTERVAL_MS - now);

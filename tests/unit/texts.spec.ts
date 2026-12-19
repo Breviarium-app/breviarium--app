@@ -5,6 +5,7 @@ import {createIndexedDbBlobStore, type BlobStore} from '../../src/modules/texts/
 import {loadInstalledDataset, type Bundled} from '../../src/modules/texts/installed'
 import type {StateStore, TextsState} from '../../src/modules/texts/stateStore'
 import {checkForUpdate, type UpdaterDeps} from '../../src/modules/texts/updater'
+import {manualCheckWaitMs} from '../../src/modules/texts/config'
 
 const SCHEMA = 1
 const enc = new TextEncoder()
@@ -269,5 +270,15 @@ describe('IndexedDB blob store', () => {
         await store.delete('a')
         expect(await store.has('a')).toBe(false)
         expect(await store.keys()).toEqual(['b'])
+    })
+})
+
+describe('manualCheckWaitMs', () => {
+    test('free to check when nothing was checked yet, or 5 minutes have passed', () => {
+        expect(manualCheckWaitMs(undefined, 1_000)).toBe(0)
+        expect(manualCheckWaitMs(1_000, 1_000 + 5 * 60_000)).toBe(0)
+    })
+    test('waits the remaining time after a recent check', () => {
+        expect(manualCheckWaitMs(1_000, 1_000 + 60_000)).toBe(4 * 60_000)
     })
 })
