@@ -241,12 +241,14 @@ export const RELEASE_NOTES: Record<string, ReleaseNote[]> = {
             text: "Lecturas de las cuatro misas de Navidad: vigilia, medianoche, aurora y día",
         },
         {
-            icon: listOutline,
-            text: "Barra lateral en Laudes, Vísperas, Oficio, Horas menores y Completas: toca o pasa el ratón para saltar a cada parte",
-        },
-        {
             icon: roseOutline,
             text: "Nuevas oraciones: Salve Regina, Sub tuum præsidium y Ave Maris Stella, en español y latín",
+        },
+    ],
+    "3.6.0": [
+        {
+            icon: listOutline,
+            text: "Nueva barra lateral en Laudes, Vísperas, Oficio, Horas menores y Completas: toca (o pasa el ratón) para saltar a cada parte. Se esconde al bajar y reaparece al subir",
         },
     ],
 };
