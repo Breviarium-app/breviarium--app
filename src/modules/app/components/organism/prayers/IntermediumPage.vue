@@ -1,5 +1,5 @@
 <template>
-  <PrayerPage :display-liturgical-info="true" :title="props.prayerTitle" :share-page="pageSegment">
+  <PrayerPage toc :display-liturgical-info="true" :title="props.prayerTitle" :share-page="pageSegment">
     <p data-tts-skip class="margin-y-md title-color ion-align-items-center ion-text-center">
       <CrossComponent/>
       <small>{{ formatText($t("signOfTheCrossSay")) }}</small>

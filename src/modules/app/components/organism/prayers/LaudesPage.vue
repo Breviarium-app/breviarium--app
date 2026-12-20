@@ -1,5 +1,5 @@
 <template>
-  <PrayerPage :display-liturgical-info="true" share-page="laudes" title="Laudes">
+  <PrayerPage toc :display-liturgical-info="true" share-page="laudes" title="Laudes">
     <div v-if="laudesMultiple && laudesMultiple?.length > 1">
       <ion-segment v-model="selectedOption">
         <ion-segment-button :value="0">

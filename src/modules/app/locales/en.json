@@ -46,6 +46,9 @@
   "bible_name": "Bible",
   "bibleSubtitle": "Pray with the word of God",
   "version": "Version",
+  "toc": {
+    "title": "Contents"
+  },
   "texts": {
     "title": "Liturgy texts",
     "hint": "They update by themselves over the internet, without waiting for a new app version.",
