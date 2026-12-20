@@ -16,6 +16,7 @@ import {useRoute} from 'vue-router';
 import {useSettingsStore} from "@/modules/app/stores/settingsStore.ts";
 import {computed, ref} from "vue";
 import LiturgyInformation from "@/modules/app/components/molecules/home-banners/LiturgyInformation.vue";
+import PrayerToc from "@/modules/app/components/atoms/PrayerToc.vue";
 import AutoScrollButton from "@/modules/app/components/atoms/AutoScrollButton.vue";
 import TextToSpeechButton from "@/modules/app/components/atoms/TextToSpeechButton.vue";
 import DiaryEntryModal from "@/modules/app/components/molecules/DiaryEntryModal.vue";
@@ -48,6 +49,11 @@ const props = defineProps({
   staticSharePage: {
     type: String,
     required: false,
+  },
+  // Floating rail with the prayer's sections, widening on hover/tap to jump to one
+  toc: {
+    type: Boolean,
+    default: false,
   },
   // Daily reminder offered in the menu; defaults to the one matching sharePage
   alert: {
@@ -182,6 +188,10 @@ const prayerWrapperStyle = computed(() => ({
           <slot></slot>
         </div>
       </div>
+      <!-- fixed: floats over the page instead of scrolling with it -->
+      <div v-if="toc" slot="fixed" class="toc-layer">
+        <PrayerToc :target="prayerWrapper"/>
+      </div>
       <TextToSpeechButton ref="reader" :target="prayerWrapper"/>
       <AutoScrollButton/>
     </ion-content>
@@ -194,6 +204,22 @@ const prayerWrapperStyle = computed(() => ({
 .prayer-page {
   display: flex;
   justify-content: center;
+}
+
+/* Covers the content area so the rail positions itself against the screen; taps pass through to the page */
+.toc-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.toc-layer :deep(.rail) {
+  pointer-events: auto;
+}
+
+/* Where a tap in the index lands: below the translucent header, not under it */
+:deep(.prayer-wrapper h4.title) {
+  scroll-margin-top: calc(var(--ion-safe-area-top, 0px) + 72px);
 }
 
 .prayer-wrapper {

@@ -1,5 +1,5 @@
 <template>
-  <PrayerPage :display-liturgical-info="true" title="Oficio" share-page="officium">
+  <PrayerPage toc :display-liturgical-info="true" title="Oficio" share-page="officium">
     <h4 data-tts-skip class="title-color">
       <small>{{ $t("laudesFirstExplanation") }}</small>
     </h4>

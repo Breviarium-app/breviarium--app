@@ -1,5 +1,5 @@
 <template>
-  <PrayerPage :display-liturgical-info="true" share-page="completorium" title="Completas">
+  <PrayerPage toc :display-liturgical-info="true" share-page="completorium" title="Completas">
 
     <h4 class="title title-color" data-tts-skip>
       {{ formatText($t("initialInvocation")) }}

@@ -59,6 +59,9 @@
   "bibleSubtitle": "Reza con la palabra de Dios",
   "version": "Versión",
   "cycle": "Ciclo",
+  "toc": {
+    "title": "Contenido"
+  },
   "texts": {
     "title": "Textos de la liturgia",
     "hint": "Se actualizan solos desde internet, sin esperar a una nueva versión de la app.",
