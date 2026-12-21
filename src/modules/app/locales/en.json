@@ -92,6 +92,12 @@
     "tts_install": "Install voices",
     "bienal_office_by_default": "Bienal office by default",
     "prefer_latin_prayers": "Prefer Latin prayers",
+    "prayer_week": {
+      "summary": "You haven't prayed with Breviarium this week | You prayed with Breviarium 1 day this week | You prayed with Breviarium {n} days this week",
+      "prayed": "prayed",
+      "not_prayed": "no prayer",
+      "last_week": "Last week you didn't pray with Breviarium | Last week you prayed with Breviarium 1 time | Last week you prayed with Breviarium {n} times"
+    },
     "sections": {
       "prayer": "Prayer",
       "reading": "Reading",
@@ -99,7 +105,8 @@
       "appearance": "Appearance",
       "general": "General",
       "alerts": "Notifications",
-      "texts": "Texts"
+      "texts": "Texts",
+      "prayer_week": "Prayer this week"
     },
     "hints": {
       "laudes_and_evangelium": "Adds the Gospel of the day to Lauds, after the responsory.",
