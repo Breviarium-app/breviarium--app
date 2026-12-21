@@ -105,6 +105,12 @@
     "tts_install": "Instalar voces",
     "bienal_office_by_default": "Oficio: Ciclo Bienal por defecto",
     "prefer_latin_prayers": "Preferir oraciones en latín",
+    "prayer_week": {
+      "summary": "Esta semana no has rezado con Breviarium | Has rezado con Breviarium 1 día esta semana | Has rezado con Breviarium {n} días esta semana",
+      "prayed": "rezaste",
+      "not_prayed": "sin oración",
+      "last_week": "La semana pasada no rezaste con Breviarium | La semana pasada rezaste con Breviarium 1 vez | La semana pasada rezaste con Breviarium {n} veces"
+    },
     "sections": {
       "prayer": "Oración",
       "reading": "Lectura",
@@ -112,7 +118,8 @@
       "appearance": "Apariencia",
       "general": "General",
       "alerts": "Notificaciones",
-      "texts": "Textos"
+      "texts": "Textos",
+      "prayer_week": "Semana de oración"
     },
     "hints": {
       "laudes_and_evangelium": "Incluye el Evangelio del día en Laudes, después del responsorio.",
