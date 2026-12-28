@@ -38,19 +38,42 @@ export const usePrayerLogStore = defineStore('prayerLog', () => {
 
     const persist = () => Preferences.set({key: STORAGE_KEY, value: JSON.stringify(log.value)})
 
+    // Set when a sync fails (offline...): the next prayer then re-sends the whole log, not just its day
+    let unsynced = false
+
+    const allDays = () => Object.entries(log.value).map(([day, prayers]) => ({day, prayers}))
+
+    // Sends days to the account and adopts the merged log it answers with. Never throws.
+    const push = async (days: { day: string; prayers: string[] }[]) => {
+        try {
+            const merged = await mergePrayerLog(days)
+            // Union, never replace: whatever the account answers can only add days here
+            const remote = sanitizeLog(Object.fromEntries(merged.map((item) => [item.day, item.prayers])))
+            const union: PrayerLog = {...log.value}
+            for (const [day, prayers] of Object.entries(remote)) {
+                union[day] = [...new Set([...(union[day] ?? []), ...prayers])]
+            }
+            log.value = union
+            await persist()
+            unsynced = false
+        } catch (error) {
+            unsynced = true
+            console.error('Error syncing prayer log:', error)
+        }
+    }
+
     const record = (prayer: string, date: Date = new Date()) => {
         pending = pending.then(async () => {
             await loaded
             const key = localDateKey(date)
             const prayers = log.value[key] ?? []
-            if (prayers.includes(prayer)) return
-            log.value = {...log.value, [key]: [...prayers, prayer]}
-            await persist()
-            // A failed sync is not lost: the next sign-in/startup sync sends the whole log again
-            if (hasSession()) {
-                await mergePrayerLog([{day: key, prayers: log.value[key]}])
-                    .catch((error) => console.error('Error syncing prayer log:', error))
+            if (!prayers.includes(prayer)) {
+                log.value = {...log.value, [key]: [...prayers, prayer]}
+                await persist()
             }
+            if (!hasSession()) return
+            // After a failed sync the first prayer that gets through catches the account up
+            await push(unsynced ? allDays() : [{day: key, prayers: log.value[key]}])
         }).catch((error) => console.error('Error saving prayer log:', error))
         return pending
     }
@@ -72,14 +95,7 @@ export const usePrayerLogStore = defineStore('prayerLog', () => {
     const syncOnSignIn = () => {
         pending = pending.then(async () => {
             await loaded
-            try {
-                const days = Object.entries(log.value).map(([day, prayers]) => ({day, prayers}))
-                const merged = await mergePrayerLog(days)
-                log.value = sanitizeLog(Object.fromEntries(merged.map((item) => [item.day, item.prayers])))
-                await persist()
-            } catch (error) {
-                console.error('Error syncing prayer log:', error)
-            }
+            await push(allDays())
         })
         return pending
     }

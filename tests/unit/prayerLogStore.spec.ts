@@ -82,4 +82,35 @@ describe('prayer log store', () => {
         await store.syncOnSignIn()
         expect(store.log).toEqual({'2026-12-21': ['hour:laudes']})
     })
+
+    test('after a failed sync, the next prayer re-sends the whole log', async () => {
+        session.active = true
+        vi.spyOn(console, 'error').mockImplementation(() => undefined)
+        const store = usePrayerLogStore()
+        merge.mockRejectedValueOnce(new Error('offline'))
+        await store.record('hour:laudes', new Date(2026, 11, 19))
+        merge.mockResolvedValueOnce([
+            {day: '2026-12-19', prayers: ['hour:laudes']},
+            {day: '2026-12-21', prayers: ['hour:nona']},
+        ])
+        await store.record('hour:nona', day)
+        expect(merge).toHaveBeenLastCalledWith(
+            [{day: '2026-12-19', prayers: ['hour:laudes']}, {day: '2026-12-21', prayers: ['hour:nona']}])
+
+        // caught up: back to sending only the day of the prayer
+        merge.mockResolvedValueOnce([])
+        await store.record('popular:angelus', day)
+        expect(merge).toHaveBeenLastCalledWith([{day: '2026-12-21', prayers: ['hour:nona', 'popular:angelus']}])
+    })
+
+    test('reopening an already logged prayer still catches up after a failure', async () => {
+        session.active = true
+        vi.spyOn(console, 'error').mockImplementation(() => undefined)
+        const store = usePrayerLogStore()
+        merge.mockRejectedValueOnce(new Error('offline'))
+        await store.record('hour:laudes', day)
+        merge.mockResolvedValueOnce([{day: '2026-12-21', prayers: ['hour:laudes']}])
+        await store.record('hour:laudes', day)
+        expect(merge).toHaveBeenCalledTimes(2)
+    })
 })
