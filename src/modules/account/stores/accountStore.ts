@@ -25,6 +25,7 @@ import {useSettingsStore} from '@/modules/app/stores/settingsStore.ts';
 import {useAlertsStore} from '@/modules/app/stores/alertsStore.ts';
 import {useIntentionsStore} from '@/modules/app/stores/intentionsStore.ts';
 import {useDiaryStore} from '@/modules/app/stores/diaryStore.ts';
+import {usePrayerLogStore} from '@/modules/app/stores/prayerLogStore.ts';
 import {useEscruteStore} from '@/modules/escrute/escruteStore.ts';
 import {debounce} from '@/modules/app/utils/debounce.ts';
 
@@ -132,6 +133,7 @@ export const useAccountStore = defineStore('account', () => {
         await useIntentionsStore().syncOnSignIn();
         await useDiaryStore().syncOnSignIn();
         await useEscruteStore().syncOnSignIn();
+        await usePrayerLogStore().syncOnSignIn();
     };
 
     const applySignedIn = async () => {

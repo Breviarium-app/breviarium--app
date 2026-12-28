@@ -11,10 +11,13 @@ import {
     prayerFromPath,
     sanitizeLog,
 } from "@/modules/app/constants/prayerLog.ts";
+import {mergePrayerLog} from "@/modules/app/queries/prayerLogQueries.ts";
+import {hasSession} from "@/modules/account/services/backendClient.ts";
 
 const STORAGE_KEY = 'prayerLog'
 
-// Local-only record of which prayers were opened on which day (never synced).
+// Record of which prayers were opened on which day. Kept on the device, and also in the account
+// when signed in (it only ever grows, so both sides are simply merged).
 export const usePrayerLogStore = defineStore('prayerLog', () => {
     const log = ref<PrayerLog>({})
 
@@ -33,6 +36,8 @@ export const usePrayerLogStore = defineStore('prayerLog', () => {
     // Chained so quick consecutive writes can't interleave
     let pending: Promise<void> = Promise.resolve()
 
+    const persist = () => Preferences.set({key: STORAGE_KEY, value: JSON.stringify(log.value)})
+
     const record = (prayer: string, date: Date = new Date()) => {
         pending = pending.then(async () => {
             await loaded
@@ -40,7 +45,12 @@ export const usePrayerLogStore = defineStore('prayerLog', () => {
             const prayers = log.value[key] ?? []
             if (prayers.includes(prayer)) return
             log.value = {...log.value, [key]: [...prayers, prayer]}
-            await Preferences.set({key: STORAGE_KEY, value: JSON.stringify(log.value)})
+            await persist()
+            // A failed sync is not lost: the next sign-in/startup sync sends the whole log again
+            if (hasSession()) {
+                await mergePrayerLog([{day: key, prayers: log.value[key]}])
+                    .catch((error) => console.error('Error syncing prayer log:', error))
+            }
         }).catch((error) => console.error('Error saving prayer log:', error))
         return pending
     }
@@ -57,6 +67,23 @@ export const usePrayerLogStore = defineStore('prayerLog', () => {
         })
     }
 
+    // Runs whenever a session starts: sends this device's days and keeps the union with the account
+    // (so days prayed on another device, or while signed out, all end up on both sides).
+    const syncOnSignIn = () => {
+        pending = pending.then(async () => {
+            await loaded
+            try {
+                const days = Object.entries(log.value).map(([day, prayers]) => ({day, prayers}))
+                const merged = await mergePrayerLog(days)
+                log.value = sanitizeLog(Object.fromEntries(merged.map((item) => [item.day, item.prayers])))
+                await persist()
+            } catch (error) {
+                console.error('Error syncing prayer log:', error)
+            }
+        })
+        return pending
+    }
+
     // The last days (oldest first) with whether anything was prayed, e.g. for the profile streak
     const week = (days = 7) => lastDays(log.value, days)
 
@@ -66,5 +93,5 @@ export const usePrayerLogStore = defineStore('prayerLog', () => {
     // Prayers of the previous week; null while there are 3 days of history or fewer
     const lastWeekTotal = () => lastWeekTimes(log.value)
 
-    return {log, loaded, record, track, week, thisWeek, lastWeekTotal}
+    return {log, loaded, record, track, syncOnSignIn, week, thisWeek, lastWeekTotal}
 })

@@ -106,10 +106,10 @@
     "bienal_office_by_default": "Oficio: Ciclo Bienal por defecto",
     "prefer_latin_prayers": "Preferir oraciones en latín",
     "prayer_week": {
-      "summary": "Esta semana no has rezado con Breviarium | Has rezado con Breviarium 1 día esta semana | Has rezado con Breviarium {n} días esta semana",
+      "summary": "¡Una semana nueva empieza hoy! Dios te espera, y un momento de oración basta para empezar | ¡Has rezado con Breviarium 1 día esta semana! Un gran comienzo, ¡sigue así! | ¡Has rezado con Breviarium {n} días esta semana! Qué alegría, ¡sigue así!",
       "prayed": "rezaste",
       "not_prayed": "sin oración",
-      "last_week": "La semana pasada no rezaste con Breviarium | La semana pasada rezaste con Breviarium 1 vez | La semana pasada rezaste con Breviarium {n} veces"
+      "last_week": "La semana pasada fue un descanso: esta es una buena ocasión para volver a rezar | ¡La semana pasada rezaste con Breviarium 1 vez! Esta semana puedes rezar aún más | ¡La semana pasada rezaste con Breviarium {n} veces! Gracias por tu constancia"
     },
     "sections": {
       "prayer": "Oración",

@@ -93,10 +93,10 @@
     "bienal_office_by_default": "Bienal office by default",
     "prefer_latin_prayers": "Prefer Latin prayers",
     "prayer_week": {
-      "summary": "You haven't prayed with Breviarium this week | You prayed with Breviarium 1 day this week | You prayed with Breviarium {n} days this week",
+      "summary": "A new week begins today! God is waiting for you, and a moment of prayer is all it takes to start | You've prayed with Breviarium 1 day this week! A great start, keep going! | You've prayed with Breviarium {n} days this week! What a joy, keep going!",
       "prayed": "prayed",
       "not_prayed": "no prayer",
-      "last_week": "Last week you didn't pray with Breviarium | Last week you prayed with Breviarium 1 time | Last week you prayed with Breviarium {n} times"
+      "last_week": "Last week was a pause: this is a lovely moment to come back to prayer | Last week you prayed with Breviarium 1 time! This week you can pray even more | Last week you prayed with Breviarium {n} times! Thank you for your faithfulness"
     },
     "sections": {
       "prayer": "Prayer",
