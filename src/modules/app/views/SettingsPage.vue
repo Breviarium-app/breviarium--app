@@ -20,6 +20,7 @@ import {useAlertsStore} from "@/modules/app/stores/alertsStore.ts";
 import {ALERT_KEYS} from "@/modules/app/constants/alerts.ts";
 import {useAccountStore} from "@/modules/account/stores/accountStore.ts";
 import TextsUpdateSetting from "@/modules/texts/TextsUpdateSetting.vue";
+import PrayerWeek from "@/modules/app/components/molecules/settings/PrayerWeek.vue";
 import {textsStatus} from "@/modules/texts/runtime.ts";
 
 const {t} = useI18n();
@@ -159,6 +160,13 @@ const updateLatinPrayers = async (value: boolean) => {
           <h2 class="section-title">{{ t('settings.sections.texts') }}</h2>
           <div class="settings-group">
             <TextsUpdateSetting/>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="section-title">{{ t('settings.sections.prayer_week') }}</h2>
+          <div class="settings-group">
+            <PrayerWeek/>
           </div>
         </section>
 

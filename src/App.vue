@@ -12,6 +12,7 @@ import {useAlertsStore} from "@/modules/app/stores/alertsStore.ts";
 import {NotificationService} from "@/modules/app/services/NotificationService.ts";
 import {isEaster} from "@/modules/app/constants/utils.ts";
 import {useAccountStore} from "@/modules/account/stores/accountStore.ts";
+import {usePrayerLogStore} from "@/modules/app/stores/prayerLogStore.ts";
 import {checkTextsAtStartup, checkTextsIfDue} from "@/modules/texts/runtime.ts";
 
 const store = useSettingsStore();
@@ -47,6 +48,7 @@ onMounted(() => {
 
   useDateStore();
   useBreviariumStore();
+  usePrayerLogStore().track(router);
 
   let alertsLoaded: Promise<void> = Promise.resolve();
   if (alertsStore.isSupported) {
