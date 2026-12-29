@@ -6,35 +6,57 @@ import {fonts, RUBRIC_COLOR, withAlpha} from '@/theme/themes';
 import {useTheme} from '@/theme/ThemeProvider';
 import {useReaderScale} from '@/components/prayer/ReaderScale';
 
-const render = (nodes: InlineNode[], keyPrefix = ''): ReactNode[] =>
-  nodes.map((node, index) => {
+const isBlock = (node: InlineNode) => node.type === 'el' && (node.tag === 'p' || node.tag === 'div');
+
+/**
+ * Inline content next to blocks behaves as in a browser: a block (<p>, <div>) starts on its own line, even right
+ * after inline text such as `<small>Se repite la antífona</small><p>...</p>`, and ends with a line break.
+ */
+const render = (nodes: InlineNode[], unit: number, keyPrefix = ''): ReactNode[] => {
+  const out: ReactNode[] = [];
+  let openLine = false; // Inline content is on the current line, so a block must break first
+  nodes.forEach((node, index) => {
     const key = `${keyPrefix}${index}`;
-    if (node.type === 'text') return node.value;
-    if (node.type === 'br') return '\n';
-    const children = render(node.children, `${key}.`);
-    const rubric = node.className?.split(' ').includes('title-color') || node.tag === 'ion-label' && node.className?.includes('title-color');
+    if (node.type === 'text') {
+      out.push(node.value);
+      if (node.value.trim()) openLine = true;
+      return;
+    }
+    if (node.type === 'br') {
+      out.push('\n');
+      openLine = false;
+      return;
+    }
+    if (isBlock(node) && openLine) out.push('\n');
+    const children = render(node.children, unit, `${key}.`);
+    // Rubric colour applies to any element, small ones included
+    const color = node.className?.split(' ').includes('title-color') ? {color: RUBRIC_COLOR} : undefined;
     switch (node.tag) {
       case 'i':
       case 'em':
-        return <Text key={key} style={{fontFamily: fonts.italic, fontStyle: 'italic'}}>{children}</Text>;
+        out.push(<Text key={key} style={[{fontFamily: fonts.italic, fontStyle: 'italic'}, color]}>{children}</Text>);
+        break;
       case 'b':
       case 'strong':
-        return <Text key={key} style={{fontFamily: fonts.bold, fontWeight: '600'}}>{children}</Text>;
+        out.push(<Text key={key} style={[{fontFamily: fonts.bold, fontWeight: '600'}, color]}>{children}</Text>);
+        break;
       case 'small':
-        return <Text key={key} style={{fontSize: 13}}>{children}</Text>;
+        out.push(<Text key={key} style={[{fontSize: unit * 0.83}, color]}>{children}</Text>);
+        break;
       case 'a':
-        return (
-          <Text key={key} style={{textDecorationLine: 'underline'}} onPress={() => node.href && Linking.openURL(node.href)}>
-            {children}
-          </Text>
-        );
+        out.push(<Text key={key} style={[{textDecorationLine: 'underline'}, color]} onPress={() => node.href && Linking.openURL(node.href)}>{children}</Text>);
+        break;
       case 'p':
       case 'div':
-        return <Text key={key}>{children}{'\n'}</Text>;
+        out.push(<Text key={key} style={color}>{children}{'\n'}</Text>);
+        break;
       default:
-        return rubric ? <Text key={key} style={{color: RUBRIC_COLOR}}>{children}</Text> : <Text key={key}>{children}</Text>;
+        out.push(color ? <Text key={key} style={color}>{children}</Text> : <Text key={key}>{children}</Text>);
     }
+    openLine = isBlock(node) ? false : true;
   });
+  return out;
+};
 
 interface Props extends TextProps {
   /** HTML subset, as produced by formatText() or found in the locale files */
@@ -50,7 +72,7 @@ export const RichText = memo(function RichText({html, style, speak = true, speak
   const theme = useTheme();
   const {unit, lineHeight} = useReaderScale();
   const nodes = useMemo(() => parseHtml(html), [html]);
-  const content = useMemo(() => render(nodes), [nodes]);
+  const content = useMemo(() => render(nodes, unit), [nodes, unit]);
   const {ref, reading} = useReaderBlock({text: useMemo(() => toPlainText(nodes), [nodes]), repeat: speakRepeat, skip: !speak});
   return (
     <Text

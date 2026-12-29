@@ -1,3 +1,4 @@
+import {RichText} from '@/components/RichText';
 import {type ReactNode, useEffect, useMemo, useState} from 'react';
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Stack, usePathname} from 'expo-router';
@@ -121,14 +122,13 @@ function PrayerFrame({title, date, sharePage, staticSharePage, showLiturgyInfo =
 }
 
 function LiturgyInfo({date}: {date: Date}) {
-  const theme = useTheme();
   const {data} = useLiturgyInfo(date);
   if (!data) return null;
-  const text = {color: theme.text, fontFamily: fonts.regular, textAlign: 'center' as const};
+  // Centred, in the colour and size of the text, as in the Vue app
   return (
     <View style={{marginBottom: 8}}>
-      <Text style={text}>{data.celebration}</Text>
-      <Text style={text}>Semana {data.psaltery_week} del salterio, tomo {data.book}</Text>
+      <RichText style={{textAlign: 'center'}} speak={false} html={data.celebration ?? ''}/>
+      <RichText style={{textAlign: 'center'}} speak={false} html={`Semana ${data.psaltery_week} del salterio, tomo ${data.book}`}/>
     </View>
   );
 }
