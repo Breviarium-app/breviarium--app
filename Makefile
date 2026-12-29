@@ -72,3 +72,8 @@ promote-ios: ## submit the TestFlight build for App Review
 
 promote-android: ## promote the Play internal release to production
 	@$(FASTLANE) android_promote
+
+
+# React Native app (app-rn/)
+rn-%: ## rn-<target> runs a target of app-rn/Makefile, e.g. rn-web, rn-ios, rn-test
+	@$(MAKE) -C app-rn $*

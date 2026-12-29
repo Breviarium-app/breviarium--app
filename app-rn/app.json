@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "Breviarium",
+    "slug": "breviarium",
+    "version": "3.6.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.breviarium.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.breviarium.app"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      "expo-font",
+      "expo-image",
+      "expo-status-bar",
+      "@react-native-community/datetimepicker",
+      "expo-audio",
+      "expo-splash-screen"
+    ],
+    "scheme": "breviarium",
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

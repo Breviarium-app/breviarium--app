@@ -1,0 +1,20 @@
+// Privacy policy, in Spanish like the Vue app's page. Entries marked `heading` are section titles.
+export const PRIVACY_TEXT: {heading?: boolean; text: string}[] = [
+  {heading: true, text: "Política de privacidad"},
+  {text: "Esta Política de Privacidad describe cómo se recopila, utiliza y comparte la información cuando usted utiliza nuestra aplicación Breviarium, desarrollada por Miguel Martínez, que incluye Google Analytics para análisis de navegación. Su privacidad es importante para nosotros, y nos comprometemos a proteger la información que usted nos proporciona."},
+  {heading: true, text: "Recopilación y Uso de la Información"},
+  {text: "Cuando utiliza nuestra aplicación web y móvil, recopilamos información de navegación de forma anónima utilizando Google Analytics. Esta información puede incluir datos como su ubicación aproximada, tipo de dispositivo, sistema operativo, navegador utilizado, páginas visitadas, duración de la visita y otros datos de uso. Esta información se utiliza exclusivamente para analizar y mejorar el rendimiento y la experiencia de usuario de nuestra aplicación."},
+  {text: "No recopilamos ni almacenamos información personal identificable (PII) como nombres, direcciones de correo electrónico, números de teléfono u otra información personal a menos que usted nos la proporcione explícitamente a través de funciones de contacto o registros específicos en nuestra aplicación."},
+  {heading: true, text: "Uso de Google Analytics"},
+  {text: "Utilizamos Google Analytics para recopilar datos sobre el comportamiento de navegación de los usuarios en nuestra aplicación con el propósito de entender mejor cómo se utiliza la aplicación, identificar áreas de mejora y optimizar la experiencia del usuario. Google Analytics utiliza cookies y tecnologías similares para recopilar información sobre el uso de nuestra aplicación. La información recopilada por Google Analytics se rige por las políticas de privacidad de Google. Para obtener más información sobre cómo Google utiliza y protege los datos recopilados, consulte la Política de Privacidad de Google Analytics."},
+  {heading: true, text: "Compartir Información"},
+  {text: "No compartimos información de identificación personal con terceros sin su consentimiento explícito, excepto cuando sea necesario para cumplir con la ley u otros requisitos legales."},
+  {heading: true, text: "Seguridad de la Información"},
+  {text: "Implementamos medidas de seguridad razonables para proteger la información recopilada contra accesos no autorizados, alteraciones, divulgaciones o destrucciones no autorizadas."},
+  {heading: true, text: "Cambios en la Política de Privacidad"},
+  {text: "Podemos actualizar esta Política de Privacidad de vez en cuando. Le notificaremos cualquier cambio publicando la nueva Política de Privacidad en esta página."},
+  {heading: true, text: "Consentimiento"},
+  {text: "Al utilizar nuestra aplicación web y móvil, usted acepta los términos de esta Política de Privacidad."},
+  {text: "Si tiene alguna pregunta sobre esta Política de Privacidad, contáctenos a través de: miguel@miguelms.es"},
+  {text: "Última actualización: 2024"},
+];
