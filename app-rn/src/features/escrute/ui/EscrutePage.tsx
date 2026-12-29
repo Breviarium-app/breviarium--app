@@ -1,3 +1,4 @@
+import {TAB_PADDING} from '@/components/tabbar/nativeTabs';
 import {useEffect, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Stack, useRouter} from 'expo-router';
@@ -98,7 +99,7 @@ export function EscrutePage({id}: {id: string}) {
 }
 
 const styles = StyleSheet.create({
-  content: {paddingVertical: 16, paddingBottom: 140, gap: 14},
+  content: {paddingVertical: 16, paddingBottom: TAB_PADDING, gap: 14},
   padded: {paddingHorizontal: 16, width: '100%', maxWidth: 720, alignSelf: 'center', gap: 4},
   picker: {flexDirection: 'row', borderRadius: 14, padding: 4, gap: 4, marginHorizontal: 16},
   option: {flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 8, borderRadius: 11},

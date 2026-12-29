@@ -1,3 +1,4 @@
+import {TAB_PADDING} from '@/components/tabbar/nativeTabs';
 import {useMemo, useState} from 'react';
 import {Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {Stack, useRouter} from 'expo-router';
@@ -206,7 +207,7 @@ export function SaintDetailScreen({month, day, name}: {month: number; day: numbe
 }
 
 const styles = StyleSheet.create({
-  content: {padding: 16, paddingBottom: 140, maxWidth: 720, width: '100%', alignSelf: 'center'},
+  content: {padding: 16, paddingBottom: TAB_PADDING, maxWidth: 720, width: '100%', alignSelf: 'center'},
   card: {borderRadius: 18, padding: 18, gap: 10},
   eyebrow: {fontFamily: fonts.bold, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase'},
   name: {fontFamily: fonts.bold, fontSize: 24, lineHeight: 30},

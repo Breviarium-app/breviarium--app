@@ -1,5 +1,5 @@
 import {GlassSurface, HAS_GLASS} from '@/components/GlassSurface';
-import {NATIVE_TABS} from '@/components/tabbar/nativeTabs';
+import {NATIVE_TABS, nativeTabsClearance} from '@/components/tabbar/nativeTabs';
 import {Select} from '@/components/Select';
 import {useEffect, useState} from 'react';
 import {Modal, Pressable, StyleSheet, Text, View} from 'react-native';
@@ -34,13 +34,16 @@ export function ReaderOverlay({speech: withSpeech = true}: {/** False on pages w
     if (!isActive) setSettingsOpen(false);
   }, [isActive]);
 
-  // Follow the tab bar when it hides on scroll. The Liquid Glass bar collapses into a small circle at the left
-  // of the bottom line, so the controls come down to that same line and keep clear of it; the flat bar slides away.
+  // The system bar collapses into a small circle at the left of the bottom line: the controls come down to that
+  // line and keep clear of it. The flat bar of the other platforms slides away with the scroll instead.
+  const native = nativeTabsClearance(insets.bottom);
   const lift = useAnimatedStyle(() => {
-    const timing = {duration: 260};
-    if (NATIVE_TABS) return {bottom: withTiming(insets.bottom + (tabbarVisible ? 96 : 8), timing), left: withTiming(tabbarVisible ? 12 : COLLAPSED_TAB_WIDTH, timing)};
+    if (NATIVE_TABS) {
+      const timing = {duration: 260};
+      return {bottom: withTiming(native.controls, timing), left: withTiming(native.collapsed ? COLLAPSED_TAB_WIDTH : 12, timing)};
+    }
     return {transform: [{translateY: withTiming(tabbarVisible ? 0 : 76, {duration: 220})}]};
-  }, [tabbarVisible, insets.bottom]);
+  }, [tabbarVisible, native.controls, native.collapsed]);
   if (!reader) return null;
 
   // Glass has no fill of its own: the controls take the accent colour instead of white-on-accent

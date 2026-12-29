@@ -1,3 +1,4 @@
+import {TAB_PADDING} from '@/components/tabbar/nativeTabs';
 import {useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Stack} from 'expo-router';
@@ -127,7 +128,7 @@ function IntentionRow({intention, onEdit, onDelete}: {intention: Intention; onEd
 }
 
 const styles = StyleSheet.create({
-  content: {padding: 16, paddingBottom: 140, maxWidth: 720, width: '100%', alignSelf: 'center', gap: 8},
+  content: {padding: 16, paddingBottom: TAB_PADDING, maxWidth: 720, width: '100%', alignSelf: 'center', gap: 8},
   intro: {fontFamily: fonts.regular, fontSize: 15, lineHeight: 22},
   privacy: {flexDirection: 'row', gap: 6},
   privacyText: {flex: 1, fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 17},

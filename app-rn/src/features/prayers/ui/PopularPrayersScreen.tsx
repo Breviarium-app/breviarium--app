@@ -1,3 +1,4 @@
+import {TAB_PADDING} from '@/components/tabbar/nativeTabs';
 import {useEffect, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Stack, useRouter} from 'expo-router';
@@ -69,7 +70,7 @@ export function PopularPrayersScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: {padding: 16, paddingBottom: 140, maxWidth: 640, width: '100%', alignSelf: 'center'},
+  content: {padding: 16, paddingBottom: TAB_PADDING, maxWidth: 640, width: '100%', alignSelf: 'center'},
   group: {fontFamily: fonts.regular, fontSize: 12, letterSpacing: 1.5, opacity: 0.6, marginBottom: 8, marginLeft: 4},
   card: {borderRadius: 16, overflow: 'hidden'},
   row: {flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16},

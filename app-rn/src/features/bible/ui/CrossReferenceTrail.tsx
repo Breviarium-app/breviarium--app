@@ -1,3 +1,4 @@
+import {NATIVE_TABS, nativeTabsClearance} from '@/components/tabbar/nativeTabs';
 import {GlassSurface} from '@/components/GlassSurface';
 import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import Animated, {FadeInDown, FadeOutDown} from 'react-native-reanimated';
@@ -25,7 +26,7 @@ export function CrossReferenceTrail({onSelect}: {onSelect: (position: number) =>
       entering={FadeInDown.duration(200)}
       exiting={FadeOutDown.duration(150)}
       accessibilityLabel={t('bible.trail_title')}
-      style={[styles.trail, {borderColor: theme.border, bottom: insets.bottom + (tabbarVisible ? 92 : 16)}]}>
+      style={[styles.trail, {borderColor: theme.border, bottom: NATIVE_TABS ? nativeTabsClearance(insets.bottom).panels : insets.bottom + (tabbarVisible ? 92 : 16)}]}>
       <GlassSurface pointerEvents="none" style={styles.glass} fallbackColor={theme.background}/>
       <View style={styles.header}>
         <Pressable

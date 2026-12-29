@@ -1,3 +1,4 @@
+import {TAB_PADDING} from '@/components/tabbar/nativeTabs';
 import {useState} from 'react';
 import {ActivityIndicator, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Stack} from 'expo-router';
@@ -78,6 +79,6 @@ export function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: {padding: 16, paddingBottom: 140, maxWidth: 560, width: '100%', alignSelf: 'center'},
+  content: {padding: 16, paddingBottom: TAB_PADDING, maxWidth: 560, width: '100%', alignSelf: 'center'},
   center: {paddingVertical: 60, alignItems: 'center'},
 });

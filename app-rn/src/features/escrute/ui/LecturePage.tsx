@@ -1,3 +1,4 @@
+import {TAB_PADDING} from '@/components/tabbar/nativeTabs';
 import {useEffect, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Link, Stack, useRouter} from 'expo-router';
@@ -145,7 +146,7 @@ export function LecturePage({id, lectureId}: {id: string; lectureId: string}) {
 }
 
 const styles = StyleSheet.create({
-  content: {padding: 16, paddingBottom: 140, gap: 16, maxWidth: 720, width: '100%', alignSelf: 'center'},
+  content: {padding: 16, paddingBottom: TAB_PADDING, gap: 16, maxWidth: 720, width: '100%', alignSelf: 'center'},
   path: {flexDirection: 'row', flexWrap: 'wrap', gap: 6},
   pathStep: {flexDirection: 'row', gap: 6, alignItems: 'center'},
   origin: {borderLeftWidth: 3, paddingLeft: 12, gap: 4},

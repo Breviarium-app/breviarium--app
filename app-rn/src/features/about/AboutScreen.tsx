@@ -1,3 +1,4 @@
+import {TAB_PADDING} from '@/components/tabbar/nativeTabs';
 import {Image, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Stack} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
@@ -67,7 +68,7 @@ export function AboutScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: {padding: 20, paddingBottom: 140, maxWidth: 720, width: '100%', alignSelf: 'center'},
+  content: {padding: 20, paddingBottom: TAB_PADDING, maxWidth: 720, width: '100%', alignSelf: 'center'},
   masthead: {alignItems: 'center', gap: 6, marginBottom: 12},
   logo: {width: 64, height: 64, borderRadius: 14},
   appName: {fontFamily: fonts.bold, fontSize: 26},

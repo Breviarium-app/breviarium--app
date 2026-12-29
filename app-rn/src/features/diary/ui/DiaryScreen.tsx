@@ -1,3 +1,4 @@
+import {TAB_PADDING} from '@/components/tabbar/nativeTabs';
 import {HeaderActions, HeaderButton} from '@/components/HeaderButton';
 import {useCallback, useMemo, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
@@ -218,7 +219,7 @@ export function DiaryScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: {padding: 16, paddingBottom: 140, maxWidth: 720, width: '100%', alignSelf: 'center'},
+  content: {padding: 16, paddingBottom: TAB_PADDING, maxWidth: 720, width: '100%', alignSelf: 'center'},
   headerButtons: {flexDirection: 'row', gap: 18, paddingHorizontal: 4},
   intro: {fontFamily: fonts.regular, fontSize: 15, lineHeight: 22},
   privacy: {flexDirection: 'row', gap: 6},

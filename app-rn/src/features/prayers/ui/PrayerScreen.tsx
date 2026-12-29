@@ -1,3 +1,4 @@
+import {NATIVE_TABS} from '@/components/tabbar/nativeTabs';
 import {RichText} from '@/components/RichText';
 import {type ReactNode, useEffect, useMemo, useState} from 'react';
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
@@ -107,7 +108,7 @@ function PrayerFrame({title, date, sharePage, staticSharePage, showLiturgyInfo =
         }}
         style={{flex: 1}}
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={[styles.content, {paddingBottom: insets.bottom + 160}]}>
+        contentContainerStyle={[styles.content, {paddingBottom: NATIVE_TABS ? 130 : insets.bottom + 160}]}>
         <View ref={reader.contentRef} collapsable={false} style={styles.column}>
           {showLiturgyInfo && <LiturgyInfo date={date}/>}
           {children}

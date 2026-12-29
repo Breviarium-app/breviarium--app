@@ -1,3 +1,4 @@
+import {NATIVE_TABS} from '@/components/tabbar/nativeTabs';
 import {useState} from 'react';
 import {Image} from 'expo-image';
 import {Href, useFocusEffect, useRouter} from 'expo-router';
@@ -58,8 +59,9 @@ export function HomeScreen() {
   return (
     <ScrollView
       style={{backgroundColor: theme.background}}
-      contentContainerStyle={[styles.content, {paddingTop: insets.top + 20, paddingBottom: 120}]}
-      contentInsetAdjustmentBehavior="never">
+      // With the system tab bar iOS already insets the content below the status bar and above the bar
+      contentContainerStyle={[styles.content, NATIVE_TABS ? {paddingTop: 8, paddingBottom: 24} : {paddingTop: insets.top + 20, paddingBottom: 120}]}
+      contentInsetAdjustmentBehavior={NATIVE_TABS ? 'automatic' : 'never'}>
       <View style={styles.column}>
         <View style={styles.masthead}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('about.title')} onPress={() => go('/about')} style={styles.brand}>

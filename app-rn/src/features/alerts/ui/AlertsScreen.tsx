@@ -1,3 +1,4 @@
+import {TAB_PADDING} from '@/components/tabbar/nativeTabs';
 import {ScrollView, StyleSheet, Text} from 'react-native';
 import {Stack} from 'expo-router';
 import {SettingsSection, useHintColor} from '@/components/settings/rows';
@@ -23,6 +24,6 @@ export function AlertsScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: {padding: 16, paddingBottom: 120, maxWidth: 720, width: '100%', alignSelf: 'center'},
+  content: {padding: 16, paddingBottom: TAB_PADDING, maxWidth: 720, width: '100%', alignSelf: 'center'},
   intro: {fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, marginBottom: 16, marginHorizontal: 6},
 });

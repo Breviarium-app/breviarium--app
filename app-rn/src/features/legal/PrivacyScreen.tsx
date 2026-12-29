@@ -1,3 +1,4 @@
+import {TAB_PADDING} from '@/components/tabbar/nativeTabs';
 import {ScrollView, StyleSheet, Text} from 'react-native';
 import {Stack} from 'expo-router';
 import {fonts} from '@/theme/themes';
@@ -23,7 +24,7 @@ export function PrivacyScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: {padding: 20, paddingBottom: 140, maxWidth: 720, width: '100%', alignSelf: 'center', gap: 12},
+  content: {padding: 20, paddingBottom: TAB_PADDING, maxWidth: 720, width: '100%', alignSelf: 'center', gap: 12},
   text: {fontFamily: fonts.regular, fontSize: 15, lineHeight: 23},
   heading: {fontFamily: fonts.bold, marginTop: 8},
   first: {fontFamily: fonts.bold, fontSize: 22, lineHeight: 30},

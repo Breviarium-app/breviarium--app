@@ -1,3 +1,5 @@
+import {NATIVE_TABS} from '@/components/tabbar/nativeTabs';
+import {TAB_PADDING} from '@/components/tabbar/nativeTabs';
 import {AppSwitch} from '@/components/AppSwitch';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
@@ -417,7 +419,7 @@ export function useVerseParam(): number | undefined {
 }
 
 const styles = StyleSheet.create({
-  content: {padding: 16, paddingBottom: 140, maxWidth: 720, width: '100%', alignSelf: 'center'},
+  content: {padding: 16, paddingBottom: TAB_PADDING, maxWidth: 720, width: '100%', alignSelf: 'center'},
   eyebrow: {fontFamily: fonts.bold, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase'},
   small: {fontFamily: fonts.regular, fontSize: 13},
   body: {fontFamily: fonts.regular, fontSize: 15.5, lineHeight: 23},
@@ -431,7 +433,7 @@ const styles = StyleSheet.create({
   chapter: {width: 56, height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center'},
   notFound: {padding: 32, alignItems: 'center', gap: 16},
   outline: {borderWidth: 1.5, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 9},
-  reader: {paddingHorizontal: 12, paddingBottom: 220, alignItems: 'center'},
+  reader: {paddingHorizontal: 12, paddingBottom: NATIVE_TABS ? 140 : 220, alignItems: 'center'},
   readerColumn: {width: '100%', maxWidth: 820},
   heading: {alignItems: 'center', gap: 4, paddingVertical: 16},
   headingText: {fontFamily: fonts.bold, fontSize: 30},
