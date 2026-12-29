@@ -6,14 +6,14 @@ help: ## show make targets
 install: ## install deps
 	@pnpm i
 
-run: ## start the Expo dev server (press i / a / w to open a target)
+run: ## start the Expo dev server (press shift+i to pick an iOS simulator, a for Android, w for web)
 	@pnpm exec expo start
 
 web: ## run in the browser (react-native-web)
 	@pnpm exec expo start --web
 
-ios: ## run on the iOS simulator (dev build; Liquid Glass tabs need iOS 26)
-	@pnpm exec expo run:ios
+ios: ## build and run on an iOS simulator or device you pick (Liquid Glass tabs need iOS 26)
+	@pnpm exec expo run:ios --device
 
 android: ## run on the Android emulator or device
 	@pnpm exec expo run:android
