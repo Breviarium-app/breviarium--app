@@ -30,8 +30,8 @@ export function P({html, align, style}: {html: string; align?: 'center' | 'right
 }
 
 /** Formats raw dataset text (rubrics, italics, line breaks) as a paragraph. */
-export function T({text, align}: {text: string | undefined; align?: 'center' | 'right'}) {
-  return <P html={formatText(text)} align={align}/>;
+export function T({text, align, rubric}: {text: string | undefined; align?: 'center' | 'right'; /** Red, like a psalm or reading reference */ rubric?: boolean}) {
+  return <P html={formatText(text)} align={align} style={rubric ? {color: RUBRIC_COLOR} : undefined}/>;
 }
 
 /** Paragraph that starts with a rubric label, e.g. "Ant. 1." */

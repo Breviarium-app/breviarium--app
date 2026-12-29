@@ -64,7 +64,7 @@ export function Psalm({prayer, n, antBefore = true, antAfter = true}: {prayer: D
   return (
     <View>
       {antBefore && <Labeled label={`Ant. ${n}.`} html={antiphon}/>}
-      <T text={prayer?.[`${key}_salmo_cita`]} align="center"/>
+      <T text={prayer?.[`${key}_salmo_cita`]} align="center" rubric/>
       <T text={prayer?.[`${key}_salmo_texto`]}/>
       {antAfter && <Labeled label="Ant." html={antiphon}/>}
     </View>

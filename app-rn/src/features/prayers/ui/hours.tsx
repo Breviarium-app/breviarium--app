@@ -125,7 +125,7 @@ export function LaudesPage({date}: PageProps) {
           <Psalm prayer={laudes} n={2}/>
           <Psalm prayer={laudes} n={3}/>
           <Title>{t('lectioBrevis')}</Title>
-          <T text={laudes.lectura_biblica_cita} align="right"/>
+          <T text={laudes.lectura_biblica_cita} align="right" rubric/>
           <T text={laudes.lectura_biblica}/>
           <Title>{t('responsory')}</Title>
           {(laudes.responsorios ?? []).map((item: string, i: number) => <T key={i} text={item}/>)}
@@ -174,7 +174,7 @@ export function VesperaePage({date}: PageProps) {
           <Psalm prayer={prayer} n={2}/>
           <Psalm prayer={prayer} n={3}/>
           <Title>{t('lectioBrevis')}</Title>
-          <T text={prayer.lectura_biblica_cita} align="right"/>
+          <T text={prayer.lectura_biblica_cita} align="right" rubric/>
           <T text={prayer.lectura_biblica}/>
           <Title>{t('responsory')}</Title>
           {(prayer.responsorios ?? []).map((item: string, i: number) => <T key={i} text={item}/>)}
@@ -224,20 +224,20 @@ export function IntermediumPage({date, hour}: PageProps & {hour: keyof typeof IN
           <Hymn text={prayer.himno}/>
           <Title>{t('salmodia')}</Title>
           <Labeled label="Ant. 1." html={formatText(prayer.primer_salmo_antifona)}/>
-          <T text={prayer.primer_salmo_cita} align="center"/>
+          <T text={prayer.primer_salmo_cita} align="center" rubric/>
           <T text={prayer.primer_salmo_texto}/>
           {hasSecond && <Labeled label="Ant." html={formatText(prayer.primer_salmo_antifona)}/>}
           {hasSecond && <Labeled label="Ant. 2." html={formatText(prayer.segundo_salmo_antifona)}/>}
-          <T text={prayer.segundo_salmo_cita} align="center"/>
+          <T text={prayer.segundo_salmo_cita} align="center" rubric/>
           <T text={prayer.segundo_salmo_texto}/>
           {hasSecond && <Labeled label="Ant." html={formatText(prayer.segundo_salmo_antifona)}/>}
           {hasThird && <Labeled label="Ant. 3." html={formatText(prayer.tercer_salmo_antifona)}/>}
-          <T text={prayer.tercer_salmo_cita} align="center"/>
+          <T text={prayer.tercer_salmo_cita} align="center" rubric/>
           <T text={prayer.tercer_salmo_texto}/>
           {hasThird && <Labeled label="Ant." html={formatText(prayer.tercer_salmo_antifona)}/>}
           {!hasThird && <Labeled label="Ant." html={formatText(prayer.primer_salmo_antifona)}/>}
           <Title>{t('lectioBrevis')}</Title>
-          <T text={prayer.lectura_biblica_cita} align="right"/>
+          <T text={prayer.lectura_biblica_cita} align="right" rubric/>
           <T text={prayer.lectura_biblica}/>
           {(prayer.responsorios ?? []).map((item: string, i: number) => <T key={i} text={item}/>)}
           <Title>{t('oratio')}</Title>
@@ -338,19 +338,19 @@ export function CompletoriumPage({date}: PageProps) {
           <Hymn text={prayer.himno}/>
           <Title>{t('salmodia')}</Title>
           <Labeled label="Ant." html={easter ? 'Aleluya, aleluya, aleluya.' : formatText(prayer.primer_salmo_antifona)}/>
-          <T text={prayer.primer_salmo_cita} align="center"/>
+          <T text={prayer.primer_salmo_cita} align="center" rubric/>
           <T text={prayer.primer_salmo_texto}/>
           {easter ? alleluia && <Labeled label="Ant." html="Aleluya, aleluya, aleluya"/> : <Labeled label="Ant." html={formatText(prayer.primer_salmo_antifona)}/>}
           {!!prayer.segundo_salmo_texto && (
             <Fragment>
               {!easter && <Labeled label="Ant." html={formatText(prayer.segundo_salmo_antifona)}/>}
-              <T text={prayer.segundo_salmo_cita} align="center"/>
+              <T text={prayer.segundo_salmo_cita} align="center" rubric/>
               <T text={prayer.segundo_salmo_texto}/>
               {easter ? <Labeled label="Ant." html="Aleluya, aleluya, aleluya"/> : <Labeled label="Ant." html={formatText(prayer.segundo_salmo_antifona)}/>}
             </Fragment>
           )}
           <Title>{t('briefReading')}</Title>
-          <T text={prayer.lectura_biblica_cita} align="right"/>
+          <T text={prayer.lectura_biblica_cita} align="right" rubric/>
           <T text={prayer.lectura_biblica_texto}/>
           <Title>{triduum || albis ? 'Antífona' : t('responsory')}</Title>
           {triduum ? <T text={prayer.antifona_triduo}/>
