@@ -3,7 +3,7 @@ import {Platform, type StyleProp, View, type ViewProps, type ViewStyle} from 're
 import {GlassView, isLiquidGlassAvailable} from 'expo-glass-effect';
 
 // Checked once: it does not change while the app runs. Older iOS, Android and web use the fallback.
-const HAS_GLASS = Platform.OS === 'ios' && isLiquidGlassAvailable();
+export const HAS_GLASS = Platform.OS === 'ios' && isLiquidGlassAvailable();
 
 interface Props extends Pick<ViewProps, 'accessibilityRole' | 'accessibilityLabel' | 'pointerEvents'> {
   children?: ReactNode;

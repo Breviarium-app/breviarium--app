@@ -1,4 +1,4 @@
-import {GlassSurface} from '@/components/GlassSurface';
+import {GlassSurface, HAS_GLASS} from '@/components/GlassSurface';
 import {Select} from '@/components/Select';
 import {useEffect, useState} from 'react';
 import {Modal, Pressable, StyleSheet, Text, View} from 'react-native';
@@ -33,39 +33,47 @@ export function ReaderOverlay({speech: withSpeech = true}: {/** False on pages w
     if (!isActive) setSettingsOpen(false);
   }, [isActive]);
 
-  // Follow the tab bar when it hides on scroll
-  const lift = useAnimatedStyle(() => ({transform: [{translateY: withTiming(tabbarVisible ? 0 : 76, {duration: 220})}]}), [tabbarVisible]);
+  // Follow the tab bar when it hides on scroll. The Liquid Glass bar collapses into a small circle at the left
+  // of the bottom line, so the controls come down to that same line and keep clear of it; the flat bar slides away.
+  const lift = useAnimatedStyle(() => {
+    const timing = {duration: 260};
+    if (HAS_GLASS) return {bottom: withTiming(insets.bottom + (tabbarVisible ? 96 : 8), timing), left: withTiming(tabbarVisible ? 12 : COLLAPSED_TAB_WIDTH, timing)};
+    return {transform: [{translateY: withTiming(tabbarVisible ? 0 : 76, {duration: 220})}]};
+  }, [tabbarVisible, insets.bottom]);
   if (!reader) return null;
 
+  // Glass has no fill of its own: the controls take the accent colour instead of white-on-accent
+  const fg = HAS_GLASS ? theme.primary : '#fff';
   const progress = total ? (index + 1) / total : 0;
   const fab = (icon: keyof typeof Ionicons.glyphMap, label: string, onPress: () => void) => (
-    <GlassSurface interactive style={styles.fab} fallbackColor={theme.primary} tintColor={theme.primary}>
+    <GlassSurface interactive style={styles.fab} fallbackColor={theme.primary}>
       <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => { hapticLight(); onPress(); }} style={styles.fabPress}>
-        <Ionicons name={icon} size={22} color="#fff"/>
+        <Ionicons name={icon} size={22} color={fg}/>
       </Pressable>
     </GlassSurface>
   );
 
   return (
-    <Animated.View pointerEvents="box-none" style={[styles.host, {bottom: insets.bottom + 96}, lift]}>
+    <Animated.View pointerEvents="box-none" style={[styles.host, HAS_GLASS ? null : {bottom: insets.bottom + 96}, lift]}>
       {/* While reading, the settings button takes the auto-scroll button's place */}
       {isShown && !isActive && settings.ttsFloatingButton ? fab('headset-outline', t('tts.start'), reader.speech.toggle) : null}
       {isActive ? (
-        <GlassSurface accessibilityRole="toolbar" accessibilityLabel={t('tts.player')} style={styles.player} fallbackColor={theme.primary} tintColor={theme.primary}>
-          <PlayerButton icon="play-skip-back" label={t('tts.previous')} onPress={() => reader.speech.skip(-1)}/>
+        <GlassSurface accessibilityRole="toolbar" accessibilityLabel={t('tts.player')} style={styles.player} fallbackColor={theme.primary}>
+          <PlayerButton color={fg} icon="play-skip-back" label={t('tts.previous')} onPress={() => reader.speech.skip(-1)}/>
           <PlayerButton
+            color={fg}
             main
             icon={speech === 'playing' ? 'pause' : 'play'}
             label={t(speech === 'playing' ? 'tts.pause' : 'tts.resume')}
             onPress={reader.speech.toggle}
           />
-          <PlayerButton icon="play-skip-forward" label={t('tts.next')} onPress={() => reader.speech.skip(1)}/>
-          <Text numberOfLines={1} style={[styles.section, speech === 'paused' && {opacity: 0.6}]}>{section}</Text>
+          <PlayerButton color={fg} icon="play-skip-forward" label={t('tts.next')} onPress={() => reader.speech.skip(1)}/>
+          <Text numberOfLines={1} style={[styles.section, {color: fg}, speech === 'paused' && {opacity: 0.6}]}>{section}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={t('tts.speed')} onPress={() => { hapticLight(); reader.speech.cycleRate(); }}>
-            <Text style={styles.rate}>{`${Number(settings.ttsRate.toFixed(1))}×`}</Text>
+            <Text style={[styles.rate, {color: fg}]}>{`${Number(settings.ttsRate.toFixed(1))}×`}</Text>
           </Pressable>
-          <PlayerButton icon="close" label={t('tts.stop')} onPress={reader.speech.stop}/>
-          <View style={[styles.progress, {width: `${progress * 100}%`}]}/>
+          <PlayerButton color={fg} icon="close" label={t('tts.stop')} onPress={reader.speech.stop}/>
+          <View style={[styles.progress, {width: `${progress * 100}%`, backgroundColor: fg}]}/>
         </GlassSurface>
       ) : null}
       {isActive ? fab('settings-outline', t('tts.settings'), () => setSettingsOpen(true)) : null}
@@ -75,10 +83,10 @@ export function ReaderOverlay({speech: withSpeech = true}: {/** False on pages w
   );
 }
 
-function PlayerButton({icon, label, onPress, main}: {icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; main?: boolean}) {
+function PlayerButton({icon, label, onPress, main, color}: {icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; main?: boolean; color: string}) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={6} onPress={() => { hapticLight(); onPress(); }} style={[styles.playerButton, main && styles.main]}>
-      <Ionicons name={icon} size={main ? 22 : 18} color="#fff"/>
+      <Ionicons name={icon} size={main ? 22 : 18} color={color}/>
     </Pressable>
   );
 }
@@ -136,6 +144,9 @@ function SpeechSettingsSheet({visible, onClose}: {visible: boolean; onClose: () 
     </Modal>
   );
 }
+
+// Width the collapsed Liquid Glass tab bar takes on the left of the bottom line
+const COLLAPSED_TAB_WIDTH = 76;
 
 const styles = StyleSheet.create({
   fabPress: {width: 44, height: 44, alignItems: 'center', justifyContent: 'center'},
