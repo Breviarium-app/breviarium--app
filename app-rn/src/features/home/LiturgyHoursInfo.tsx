@@ -1,7 +1,8 @@
 import {useState} from 'react';
-import {Modal, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {BottomSheet} from '@/components/BottomSheet';
 import {useT} from '@/i18n';
 import {hapticLight} from '@/lib/haptics';
 import {fonts, withAlpha} from '@/theme/themes';
@@ -33,14 +34,18 @@ export function LiturgyHoursInfo() {
         <Ionicons name="information-circle-outline" size={16} color={theme.primary}/>
         <Text style={{color: theme.primary, fontFamily: fonts.bold, fontSize: 12.5}}>{t('landing.info.badge')}</Text>
       </Pressable>
-      <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => toggle(false)}>
-        <View style={{flex: 1, backgroundColor: theme.background}}>
+      <BottomSheet
+        visible={open}
+        onClose={() => toggle(false)}
+        height={0.8}
+        header={(
           <View style={styles.header}>
             <Text accessibilityRole="header" style={[styles.title, {color: theme.primary}]}>{t('landing.info.title')}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel={t('close')} hitSlop={12} onPress={() => toggle(false)}>
               <Ionicons name="close" size={26} color={theme.text}/>
             </Pressable>
           </View>
+        )}>
           <ScrollView contentContainerStyle={{paddingHorizontal: 20, paddingBottom: bottom + 24, gap: 14}}>
             <View style={[styles.quote, {borderLeftColor: theme.primary}]}>
               <Text style={[body, {fontFamily: fonts.italic}]}>«{t('landing.info.psalm_quote')}»</Text>
@@ -63,8 +68,7 @@ export function LiturgyHoursInfo() {
               </View>
             ))}
           </ScrollView>
-        </View>
-      </Modal>
+      </BottomSheet>
     </>
   );
 }

@@ -1,7 +1,8 @@
 import {useState} from 'react';
-import {Modal, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {BottomSheet} from '@/components/BottomSheet';
 import {useT} from '@/i18n';
 import {RELEASE_NOTES} from '@/features/onboarding/releaseNotes';
 import {fonts} from '@/theme/themes';
@@ -28,14 +29,18 @@ export function ReleaseNotesModal({visible, onClose}: {visible: boolean; onClose
   const theme = useTheme();
   const {bottom} = useSafeAreaInsets();
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <View style={{flex: 1, backgroundColor: theme.background}}>
+    <BottomSheet
+      visible={visible}
+      onClose={onClose}
+      height={0.9}
+      header={(
         <View style={styles.header}>
           <Text style={[styles.title, {color: theme.text}]}>{t('about.release_notes_title')}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={t('close')} hitSlop={12} onPress={onClose}>
             <Ionicons name="close" size={26} color={theme.text}/>
           </Pressable>
         </View>
+      )}>
         <ScrollView contentContainerStyle={{paddingHorizontal: 20, paddingBottom: bottom + 24, gap: 22}}>
           {releases.map(release => (
             <View key={release.version} style={{gap: 10}}>
@@ -49,8 +54,7 @@ export function ReleaseNotesModal({visible, onClose}: {visible: boolean; onClose
             </View>
           ))}
         </ScrollView>
-      </View>
-    </Modal>
+    </BottomSheet>
   );
 }
 
