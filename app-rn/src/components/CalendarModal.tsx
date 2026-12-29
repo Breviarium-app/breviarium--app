@@ -1,6 +1,8 @@
 import {useEffect, useMemo, useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
+import {Gesture, GestureDetector} from 'react-native-gesture-handler';
+import {runOnJS} from 'react-native-reanimated';
 import {BottomSheet} from '@/components/BottomSheet';
 import {hapticLight} from '@/lib/haptics';
 import {fonts, withAlpha} from '@/theme/themes';
@@ -54,6 +56,14 @@ export function CalendarModal({visible, value, closeLabel, actionLabel, onAction
     setShown({year: next.getFullYear(), month: next.getMonth()});
   };
 
+  // Swipe left for the next month, right for the previous one; vertical drags stay with the sheet
+  const swipe = Gesture.Pan()
+    .activeOffsetX([-24, 24])
+    .failOffsetY([-16, 16])
+    .onEnd(event => {
+      if (Math.abs(event.translationX) > 50 || Math.abs(event.velocityX) > 600) runOnJS(step)(event.translationX < 0 ? 1 : -1);
+    });
+
   const arrow = (delta: number, icon: 'chevron-back' | 'chevron-forward', label: string) => (
     <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={8} onPress={() => step(delta)} style={[styles.arrow, {backgroundColor: withAlpha(theme.text, 0.06)}]}>
       <Ionicons name={icon} size={20} color={theme.text}/>
@@ -74,6 +84,7 @@ export function CalendarModal({visible, value, closeLabel, actionLabel, onAction
           </Pressable>
         </View>
       )}>
+      <GestureDetector gesture={swipe}>
       <View style={styles.body}>
         <View style={styles.month}>
           {arrow(-1, 'chevron-back', '‹')}
@@ -107,6 +118,7 @@ export function CalendarModal({visible, value, closeLabel, actionLabel, onAction
           })}
         </View>
       </View>
+      </GestureDetector>
     </BottomSheet>
   );
 }
