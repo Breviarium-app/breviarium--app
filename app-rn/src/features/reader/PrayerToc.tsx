@@ -54,15 +54,15 @@ export function PrayerToc() {
     });
   }, [reader, entries]);
 
-  const style = useAnimatedStyle(() => ({opacity: withTiming(hidden ? 0 : 1, {duration: 180}), transform: [{translateX: withTiming(hidden ? 24 : 0, {duration: 180})}]}), [hidden]);
-  if (!reader || entries.length < MIN_ENTRIES) return null;
-
   // On the web the rail opens while the pointer is over it, a beat of grace on the way out so it doesn't flicker
   const leaveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const hover = Platform.OS === 'web' ? {
     onPointerEnter: () => { clearTimeout(leaveTimer.current); setOpen(true); },
     onPointerLeave: () => { leaveTimer.current = setTimeout(() => setOpen(false), 200); },
   } : null;
+
+  const style = useAnimatedStyle(() => ({opacity: withTiming(hidden ? 0 : 1, {duration: 180}), transform: [{translateX: withTiming(hidden ? 24 : 0, {duration: 180})}]}), [hidden]);
+  if (!reader || entries.length < MIN_ENTRIES) return null;
 
   const go = (y: number) => {
     hapticLight();
