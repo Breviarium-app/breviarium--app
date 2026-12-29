@@ -38,11 +38,8 @@ export function FloatingTabsLayout() {
     <Tabs>
       <View style={{flex: 1, backgroundColor: theme.background}}>
         <TabSlot/>
-        {/* Fades the content out behind the system navigation area */}
-        <View pointerEvents="none" style={[styles.fade, {height: insets.bottom + 56}]}>
-          <BlurView intensity={20} tint={theme.dark ? 'dark' : 'light'} style={StyleSheet.absoluteFill}/>
-        </View>
-        <Animated.View pointerEvents={visible ? 'box-none' : 'none'} style={[styles.wrap, {bottom: insets.bottom + 9}, style]}>
+        <BottomFade height={insets.bottom + 72} visible={visible}/>
+        <Animated.View pointerEvents={visible ? 'box-none' : 'none'} style={[styles.wrap, {bottom: insets.bottom + 9, zIndex: 20}, style]}>
           <TabBar/>
         </Animated.View>
       </View>
@@ -50,6 +47,34 @@ export function FloatingTabsLayout() {
         {TABS.map(tab => <TabTrigger key={tab.name} name={tab.name} href={tab.href as never}/>)}
       </TabList>
     </Tabs>
+  );
+}
+
+const FADE_BANDS = 6;
+
+/**
+ * Content gradually blurs towards the bottom edge, behind the bar. On the web a real gradient mask is used;
+ * natively the blur is stacked in bands of growing strength. It goes away with the bar, so floating
+ * elements that take the bar's place are never covered.
+ */
+function BottomFade({height, visible}: {height: number; visible: boolean}) {
+  const theme = useTheme();
+  const tint = theme.dark ? 'dark' : 'light';
+  const style = useAnimatedStyle(() => ({opacity: withTiming(visible ? 1 : 0, {duration: 200})}), [visible]);
+  return (
+    <Animated.View pointerEvents="none" style={[styles.fade, {height}, style]}>
+      {Platform.OS === 'web' ? (
+        <BlurView
+          intensity={40}
+          tint={tint}
+          style={[StyleSheet.absoluteFill, {maskImage: 'linear-gradient(to bottom, transparent, black 85%)', WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 85%)'} as object]}
+        />
+      ) : (
+        Array.from({length: FADE_BANDS}, (_, index) => (
+          <BlurView key={index} intensity={(index + 1) * 5} tint={tint} style={{flex: 1}}/>
+        ))
+      )}
+    </Animated.View>
   );
 }
 
@@ -104,7 +129,7 @@ function TabItem({tab, label, primary, idle, onFocus, isFocused, ...rest}: {
 }
 
 const styles = StyleSheet.create({
-  fade: {position: 'absolute', left: 0, right: 0, bottom: 0},
+  fade: {position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 1},
   wrap: {position: 'absolute', left: 24, right: 24, alignItems: 'center'},
   bar: {
     flexDirection: 'row', width: '100%', maxWidth: 360, padding: 6, borderRadius: 28, overflow: 'hidden',

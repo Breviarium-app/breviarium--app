@@ -60,7 +60,7 @@ export function CrossReferenceTrail({onSelect}: {onSelect: (position: number) =>
 }
 
 const styles = StyleSheet.create({
-  trail: {position: 'absolute', left: 12, right: 12, maxWidth: 520, alignSelf: 'center', borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', elevation: 6, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: {width: 0, height: 4}},
+  trail: {position: 'absolute', zIndex: 10, left: 12, right: 12, maxWidth: 520, alignSelf: 'center', borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', elevation: 6, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: {width: 0, height: 4}},
   header: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 10},
   toggle: {flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1},
   title: {fontFamily: fonts.bold, fontSize: 14},

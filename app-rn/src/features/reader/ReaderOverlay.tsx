@@ -148,7 +148,7 @@ function SpeechSettingsSheet({visible, onClose}: {visible: boolean; onClose: () 
 }
 
 const styles = StyleSheet.create({
-  host: {position: 'absolute', left: 12, right: 12, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10},
+  host: {position: 'absolute', zIndex: 10, left: 12, right: 12, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10},
   fab: {width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 6, shadowOffset: {width: 0, height: 3}, elevation: 5},
   player: {flex: 1, maxWidth: 440, flexDirection: 'row', alignItems: 'center', gap: 6, height: 48, borderRadius: 24, paddingHorizontal: 10, overflow: 'hidden', elevation: 5},
   playerButton: {width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center'},

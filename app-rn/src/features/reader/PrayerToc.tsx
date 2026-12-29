@@ -92,7 +92,7 @@ export function PrayerToc() {
 }
 
 const styles = StyleSheet.create({
-  rail: {position: 'absolute', right: 4, top: 120, bottom: 220, justifyContent: 'center', alignItems: 'flex-end'},
+  rail: {position: 'absolute', zIndex: 10, right: 4, top: 120, bottom: 220, justifyContent: 'center', alignItems: 'flex-end'},
   list: {borderRadius: 14, paddingVertical: 6, paddingHorizontal: 8, alignItems: 'flex-end'},
   row: {flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 10, paddingVertical: 5},
   label: {fontFamily: fonts.regular, fontSize: 13.5, maxWidth: 200},
