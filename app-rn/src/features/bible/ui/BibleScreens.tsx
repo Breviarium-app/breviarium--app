@@ -296,7 +296,7 @@ function Chapter({name, chapter, initialVerse}: {name: string; chapter: number; 
   }
 
   return (
-    <View style={{flex: 1, backgroundColor: theme.background}}>
+    <View collapsable={false} style={{flex: 1, backgroundColor: theme.background}}>
       <HeaderActions title={`${name} ${chapter}`}>
         <HeaderButton icon="ellipsis-vertical" sf="ellipsis" label={t('bible.options')} onPress={() => setOptions(true)}/>
         <HeaderButton icon="grid-outline" sf="square.grid.2x2" label={t('bible.all_chapters')} onPress={() => router.push(`/bible/${name}` as never)}/>

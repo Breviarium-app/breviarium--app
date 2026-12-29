@@ -81,7 +81,7 @@ function PrayerFrame({title, date, sharePage, staticSharePage, showLiturgyInfo =
   };
 
   return (
-    <View style={{flex: 1, backgroundColor: theme.background}}>
+    <View collapsable={false} style={{flex: 1, backgroundColor: theme.background}}>
       <HeaderActions title={title}>
         {showHeaderReader ? <HeaderButton icon="headset-outline" sf="headphones" label={t('tts.start')} onPress={reader.speech.toggle}/> : null}
         {sharePage || staticSharePage ? (
