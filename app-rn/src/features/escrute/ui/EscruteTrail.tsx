@@ -1,3 +1,4 @@
+import {GlassSurface} from '@/components/GlassSurface';
 import {useMemo, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import Animated, {FadeInDown, FadeOutDown} from 'react-native-reanimated';
@@ -43,7 +44,8 @@ export function EscruteTrail({onSelect}: {onSelect: (lecture: Lecture) => void})
         entering={FadeInDown.duration(200)}
         exiting={FadeOutDown.duration(150)}
         accessibilityLabel={t('escrute.ongoing')}
-        style={[styles.trail, {backgroundColor: theme.background, borderColor: theme.border, bottom: insets.bottom + (tabbarVisible ? 92 : 16)}]}>
+        style={[styles.trail, {borderColor: theme.border, bottom: insets.bottom + (tabbarVisible ? 92 : 16)}]}>
+      <GlassSurface pointerEvents="none" style={styles.glass} fallbackColor={theme.background}/>
         <View style={styles.header}>
           <Pressable accessibilityRole="button" accessibilityState={{expanded: !collapsed}} onPress={() => { hapticLight(); setCollapsed(!collapsed); }} style={styles.toggle}>
             <Ionicons name="git-branch-outline" size={18} color={theme.primary}/>
@@ -89,6 +91,7 @@ export function EscruteTrail({onSelect}: {onSelect: (lecture: Lecture) => void})
 }
 
 const styles = StyleSheet.create({
+  glass: {...StyleSheet.absoluteFill, borderRadius: 18},
   trail: {position: 'absolute', zIndex: 10, left: 12, right: 12, maxWidth: 520, alignSelf: 'center', borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', elevation: 6, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: {width: 0, height: 4}},
   header: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 10, gap: 10},
   toggle: {flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1},

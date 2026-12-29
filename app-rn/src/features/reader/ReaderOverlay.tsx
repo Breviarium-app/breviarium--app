@@ -1,3 +1,4 @@
+import {GlassSurface} from '@/components/GlassSurface';
 import {Select} from '@/components/Select';
 import {useEffect, useState} from 'react';
 import {Modal, Pressable, StyleSheet, Text, View} from 'react-native';
@@ -38,13 +39,11 @@ export function ReaderOverlay({speech: withSpeech = true}: {/** False on pages w
 
   const progress = total ? (index + 1) / total : 0;
   const fab = (icon: keyof typeof Ionicons.glyphMap, label: string, onPress: () => void) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={() => { hapticLight(); onPress(); }}
-      style={[styles.fab, {backgroundColor: theme.primary}]}>
-      <Ionicons name={icon} size={22} color="#fff"/>
-    </Pressable>
+    <GlassSurface interactive style={styles.fab} fallbackColor={theme.primary} tintColor={theme.primary}>
+      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => { hapticLight(); onPress(); }} style={styles.fabPress}>
+        <Ionicons name={icon} size={22} color="#fff"/>
+      </Pressable>
+    </GlassSurface>
   );
 
   return (
@@ -52,7 +51,7 @@ export function ReaderOverlay({speech: withSpeech = true}: {/** False on pages w
       {/* While reading, the settings button takes the auto-scroll button's place */}
       {isShown && !isActive && settings.ttsFloatingButton ? fab('headset-outline', t('tts.start'), reader.speech.toggle) : null}
       {isActive ? (
-        <View accessibilityRole="toolbar" accessibilityLabel={t('tts.player')} style={[styles.player, {backgroundColor: theme.primary}]}>
+        <GlassSurface accessibilityRole="toolbar" accessibilityLabel={t('tts.player')} style={styles.player} fallbackColor={theme.primary} tintColor={theme.primary}>
           <PlayerButton icon="play-skip-back" label={t('tts.previous')} onPress={() => reader.speech.skip(-1)}/>
           <PlayerButton
             main
@@ -67,7 +66,7 @@ export function ReaderOverlay({speech: withSpeech = true}: {/** False on pages w
           </Pressable>
           <PlayerButton icon="close" label={t('tts.stop')} onPress={reader.speech.stop}/>
           <View style={[styles.progress, {width: `${progress * 100}%`}]}/>
-        </View>
+        </GlassSurface>
       ) : null}
       {isActive ? fab('settings-outline', t('tts.settings'), () => setSettingsOpen(true)) : null}
       {!isActive && settings.showAutoScroll ? fab(autoScrolling ? 'pause-outline' : 'arrow-down-outline', autoScrolling ? t('tts.pause') : 'Auto scroll', reader.autoScroll.toggle) : null}
@@ -139,6 +138,7 @@ function SpeechSettingsSheet({visible, onClose}: {visible: boolean; onClose: () 
 }
 
 const styles = StyleSheet.create({
+  fabPress: {width: 44, height: 44, alignItems: 'center', justifyContent: 'center'},
   host: {position: 'absolute', zIndex: 10, left: 12, right: 12, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10},
   fab: {width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 6, shadowOffset: {width: 0, height: 3}, elevation: 5},
   player: {flex: 1, maxWidth: 440, flexDirection: 'row', alignItems: 'center', gap: 6, height: 48, borderRadius: 24, paddingHorizontal: 10, overflow: 'hidden', elevation: 5},
