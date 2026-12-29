@@ -20,7 +20,7 @@ export function nativeTabsClearance(insetBottom: number, scrollHidden = false) {
   return {
     collapsed,
     /** Bottom offset for small controls that sit above an open bar, or on the line of the collapsed circle */
-    controls: collapsed ? 16 : open,
+    controls: collapsed ? 30 : open,
     /** Bottom offset for wide panels, which stay above the collapsed circle as well */
     panels: collapsed ? 76 : open,
   };
