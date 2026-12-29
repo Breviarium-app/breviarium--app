@@ -78,26 +78,29 @@ export function PrayerToc() {
     <>
       {open ? <Pressable accessibilityLabel={t('close')} style={StyleSheet.absoluteFill} onPress={() => setOpen(false)}/> : null}
       <Animated.View pointerEvents={hidden ? 'none' : 'box-none'} accessibilityLabel={t('toc.title')} style={[styles.rail, style]} {...hover}>
-        <Pressable
-          accessibilityRole="button"
-          disabled={open}
-          // While collapsed the ticks are too small to hit on purpose: the first tap only opens the rail
-          onPress={() => { hapticLight(); setOpen(true); }}
-          style={styles.list}>
+        {/* Buttons can't nest on the web, so the rail is a plain view with one opener on top while collapsed */}
+        <View style={styles.list}>
           <Animated.View pointerEvents="none" style={[styles.panel, panelStyle, {backgroundColor: theme.card, borderColor: theme.border}]}/>
-          {entries.map((entry, index) => (
-            <Pressable
-              key={entry.id}
-              accessibilityRole="button"
-              accessibilityState={{selected: index === active}}
-              disabled={!open}
-              onPress={() => go(entry.y)}
-              style={styles.row}>
-              {open ? <Text numberOfLines={1} style={[styles.label, {color: index === active ? theme.primary : theme.text}]}>{entry.label}</Text> : null}
-              <View style={[styles.tick, {backgroundColor: index === active ? theme.primary : theme.tabIcon, width: index === active ? 18 : 12, opacity: index === active ? 1 : 0.5}]}/>
-            </Pressable>
-          ))}
-        </Pressable>
+          {entries.map((entry, index) => {
+            const content = (
+              <>
+                {open ? <Text numberOfLines={1} style={[styles.label, {color: index === active ? theme.primary : theme.text}]}>{entry.label}</Text> : null}
+                <View style={[styles.tick, {backgroundColor: index === active ? theme.primary : theme.tabIcon, width: index === active ? 18 : 12, opacity: index === active ? 1 : 0.5}]}/>
+              </>
+            );
+            return open ? (
+              <Pressable key={entry.id} accessibilityRole="button" accessibilityState={{selected: index === active}} onPress={() => go(entry.y)} style={styles.row}>
+                {content}
+              </Pressable>
+            ) : (
+              <View key={entry.id} style={styles.row}>{content}</View>
+            );
+          })}
+          {!open ? (
+            // While collapsed the ticks are too small to hit on purpose: the first tap only opens the rail
+            <Pressable accessibilityRole="button" accessibilityLabel={t('toc.title')} onPress={() => { hapticLight(); setOpen(true); }} style={StyleSheet.absoluteFill}/>
+          ) : null}
+        </View>
       </Animated.View>
     </>
   );
