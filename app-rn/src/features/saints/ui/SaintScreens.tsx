@@ -8,7 +8,7 @@ import {useHintColor} from '@/components/settings/rows';
 import {useT} from '@/i18n';
 import {useSettings} from '@/features/settings/settingsStore';
 import {hapticLight} from '@/lib/haptics';
-import {fonts} from '@/theme/themes';
+import {fonts, withAlpha} from '@/theme/themes';
 import {useTheme} from '@/theme/ThemeProvider';
 import {sanctus, type SaintInfo} from '../sanctus';
 import {findSaint, formatFeastDay, getSaintsOfMonthDay, normalizeSearch, saintPath, searchSaints, totalSaints} from '../search';
@@ -61,8 +61,8 @@ function FactChips({facts}: {facts: {label: string; value?: string}[]}) {
   return (
     <View style={styles.facts}>
       {facts.map(fact => (
-        <View key={fact.label} style={[styles.chip, {borderColor: theme.border}]}>
-          <Text style={[styles.small, {color: hint}]}>{fact.label}</Text>
+        <View key={fact.label} style={[styles.chip, {backgroundColor: withAlpha(theme.primary, 0.1)}]}>
+          <Text style={[styles.chipLabel, {color: theme.primary}]}>{fact.label}</Text>
           <Text style={[styles.rowName, {color: theme.text}]}>{fact.value}</Text>
         </View>
       ))}
@@ -137,8 +137,13 @@ export function SaintScreen({date}: {date: Date}) {
           <Pressable accessibilityRole="link" onPress={() => open(selected)}>
             <Text accessibilityRole="header" style={[styles.name, {color: theme.text}]}>{selected.name}</Text>
           </Pressable>
+          <FactChips facts={[
+            {label: t('saints.birth'), value: selected.birth},
+            {label: t('saints.death'), value: selected.dead},
+            {label: t('saints.meaning'), value: selected.meaning},
+          ].filter(fact => fact.value)}/>
           {selected.description
-            ? <Text numberOfLines={5} style={[styles.body, {color: theme.text}]}>{selected.description}</Text>
+            ? <Text style={[styles.body, {color: theme.text}]}>{selected.description}</Text>
             : <Text style={[styles.body, {color: hint, fontFamily: fonts.italic}]}>{t('saints.no_bio')}</Text>}
           <Pressable accessibilityRole="button" onPress={() => open(selected)} style={styles.details}>
             <Text style={{color: theme.primary, fontFamily: fonts.bold}}>{t('saints.view_details')}</Text>
@@ -215,7 +220,8 @@ const styles = StyleSheet.create({
   body: {fontFamily: fonts.regular, fontSize: 15.5, lineHeight: 23},
   small: {fontFamily: fonts.regular, fontSize: 13},
   facts: {flexDirection: 'row', flexWrap: 'wrap', gap: 8},
-  chip: {borderWidth: 1, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6},
+  chip: {borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, gap: 2},
+  chipLabel: {fontFamily: fonts.bold, fontSize: 11, letterSpacing: 0.5, textTransform: 'uppercase'},
   details: {flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-end'},
   sectionTitle: {flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8},
   sectionText: {fontFamily: fonts.bold, fontSize: 17},
