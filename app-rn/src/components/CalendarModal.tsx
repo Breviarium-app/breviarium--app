@@ -2,7 +2,7 @@ import {useEffect, useMemo, useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
-import {runOnJS} from 'react-native-reanimated';
+import Animated, {runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming} from 'react-native-reanimated';
 import {BottomSheet} from '@/components/BottomSheet';
 import {hapticLight} from '@/lib/haptics';
 import {fonts, withAlpha} from '@/theme/themes';
@@ -56,12 +56,25 @@ export function CalendarModal({visible, value, closeLabel, actionLabel, onAction
     setShown({year: next.getFullYear(), month: next.getMonth()});
   };
 
-  // Swipe left for the next month, right for the previous one; vertical drags stay with the sheet
+  // The month follows the finger while dragging; past the threshold it slides out and the next one slides in
+  const travel = useSharedValue(0);
+  const slide = useAnimatedStyle(() => ({transform: [{translateX: travel.value}], opacity: 1 - Math.min(Math.abs(travel.value) / 400, 0.5)}));
   const swipe = Gesture.Pan()
     .activeOffsetX([-24, 24])
     .failOffsetY([-16, 16])
+    .onUpdate(event => { travel.value = event.translationX; })
     .onEnd(event => {
-      if (Math.abs(event.translationX) > 50 || Math.abs(event.velocityX) > 600) runOnJS(step)(event.translationX < 0 ? 1 : -1);
+      const commit = Math.abs(event.translationX) > 70 || Math.abs(event.velocityX) > 600;
+      if (!commit) {
+        travel.value = withSpring(0, {damping: 30, stiffness: 300});
+        return;
+      }
+      const dir = event.translationX < 0 ? 1 : -1;
+      travel.value = withTiming(-dir * 160, {duration: 110}, () => {
+        runOnJS(step)(dir);
+        travel.value = dir * 160;
+        travel.value = withTiming(0, {duration: 160});
+      });
     });
 
   const arrow = (delta: number, icon: 'chevron-back' | 'chevron-forward', label: string) => (
@@ -86,6 +99,7 @@ export function CalendarModal({visible, value, closeLabel, actionLabel, onAction
       )}>
       <GestureDetector gesture={swipe}>
       <View style={styles.body}>
+        <Animated.View style={slide}>
         <View style={styles.month}>
           {arrow(-1, 'chevron-back', '‹')}
           <Text accessibilityRole="header" style={[styles.title, {color: theme.text}]}>{title}</Text>
@@ -117,6 +131,7 @@ export function CalendarModal({visible, value, closeLabel, actionLabel, onAction
             );
           })}
         </View>
+        </Animated.View>
       </View>
       </GestureDetector>
     </BottomSheet>
