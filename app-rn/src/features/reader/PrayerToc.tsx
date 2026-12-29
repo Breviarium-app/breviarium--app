@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
-import {Platform, Pressable, StyleSheet, Text, View} from 'react-native';
-import Animated, {useAnimatedStyle, withTiming} from 'react-native-reanimated';
+import {Platform, Pressable, StyleSheet, View} from 'react-native';
+import Animated, {FadeIn, FadeInRight, FadeOut, FadeOutRight, useAnimatedStyle, withTiming} from 'react-native-reanimated';
 import {useT} from '@/i18n';
 import {hapticLight} from '@/lib/haptics';
 import {fonts} from '@/theme/themes';
@@ -79,7 +79,8 @@ export function PrayerToc() {
           disabled={open}
           // While collapsed the ticks are too small to hit on purpose: the first tap only opens the rail
           onPress={() => { hapticLight(); setOpen(true); }}
-          style={[styles.list, open && {backgroundColor: theme.card, borderColor: theme.border, borderWidth: StyleSheet.hairlineWidth}]}>
+          style={styles.list}>
+          {open ? <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(120)} style={[styles.panel, {backgroundColor: theme.card, borderColor: theme.border}]}/> : null}
           {entries.map((entry, index) => (
             <Pressable
               key={entry.id}
@@ -88,7 +89,9 @@ export function PrayerToc() {
               disabled={!open}
               onPress={() => go(entry.y)}
               style={styles.row}>
-              {open ? <Text numberOfLines={1} style={[styles.label, {color: index === active ? theme.primary : theme.text}]}>{entry.label}</Text> : null}
+              {open ? (
+                <Animated.Text entering={FadeInRight.duration(180).delay(index * 12)} exiting={FadeOutRight.duration(100)} numberOfLines={1} style={[styles.label, {color: index === active ? theme.primary : theme.text}]}>{entry.label}</Animated.Text>
+              ) : null}
               <View style={[styles.tick, {backgroundColor: index === active ? theme.primary : theme.tabIcon, width: index === active ? 18 : 12, opacity: index === active ? 1 : 0.5}]}/>
             </Pressable>
           ))}
@@ -102,6 +105,7 @@ const styles = StyleSheet.create({
   rail: {position: 'absolute', zIndex: 10, right: 4, top: 120, bottom: 220, justifyContent: 'center', alignItems: 'flex-end'},
   list: {borderRadius: 14, paddingVertical: 6, paddingHorizontal: 8, alignItems: 'flex-end'},
   row: {flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 10, paddingVertical: 5},
+  panel: {...StyleSheet.absoluteFill, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth},
   label: {fontFamily: fonts.regular, fontSize: 13.5, maxWidth: 200},
   tick: {height: 3, borderRadius: 2},
 });
