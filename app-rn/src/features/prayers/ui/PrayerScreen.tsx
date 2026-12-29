@@ -3,7 +3,7 @@ import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Stack, usePathname} from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {createTabbarScrollHandler, useTabbarStore} from '@/components/tabbar/tabbarStore';
-import {HeaderButton} from '@/components/HeaderButton';
+import {HeaderActions, HeaderButton} from '@/components/HeaderButton';
 import {ReaderScaleProvider} from '@/components/prayer/ReaderScale';
 import {useLiturgyInfo} from '../queries';
 import {useT} from '@/i18n';
@@ -80,27 +80,24 @@ function PrayerFrame({title, date, sharePage, staticSharePage, showLiturgyInfo =
     setNoteReference({label: isDated ? `${title} · ${day}` : title, path});
   };
 
-  const headerRight = () => (
-    <View style={styles.headerButtons}>
-      {showHeaderReader ? <HeaderButton icon="headset-outline" label={t('tts.start')} onPress={reader.speech.toggle}/> : null}
-      {sharePage || staticSharePage ? (
-        <HeaderButton icon="share-outline" label={t('prayer_menu.share')} onPress={() => (staticSharePage ? shareStatic(staticSharePage) : share(sharePage!, date))}/>
-      ) : null}
-      <HeaderButton icon="journal-outline" label={t('diary.write_note')} onPress={writeNote}/>
-      {/* Filled bell when the daily reminder for this prayer is on */}
-      {alertKey ? (
-        <HeaderButton
-          icon={alertEnabled ? 'notifications' : 'notifications-outline'}
-          label={alertEnabled ? `${t('prayer_menu.alert')} · ${alerts[alertKey].time}` : t('prayer_menu.alert')}
-          onPress={() => { hapticLight(); setAlertModalKey(alertKey); }}
-        />
-      ) : null}
-    </View>
-  );
-
   return (
     <View style={{flex: 1, backgroundColor: theme.background}}>
-      <Stack.Screen options={{title, headerRight}}/>
+      <HeaderActions title={title}>
+        {showHeaderReader ? <HeaderButton icon="headset-outline" sf="headphones" label={t('tts.start')} onPress={reader.speech.toggle}/> : null}
+        {sharePage || staticSharePage ? (
+          <HeaderButton icon="share-outline" sf="square.and.arrow.up" label={t('prayer_menu.share')} onPress={() => (staticSharePage ? shareStatic(staticSharePage) : share(sharePage!, date))}/>
+        ) : null}
+        <HeaderButton icon="journal-outline" sf="square.and.pencil" label={t('diary.write_note')} onPress={writeNote}/>
+        {/* Filled bell when the daily reminder for this prayer is on */}
+        {alertKey ? (
+          <HeaderButton
+            icon={alertEnabled ? 'notifications' : 'notifications-outline'}
+            sf={alertEnabled ? 'bell.fill' : 'bell'}
+            label={alertEnabled ? `${t('prayer_menu.alert')} · ${alerts[alertKey].time}` : t('prayer_menu.alert')}
+            onPress={() => setAlertModalKey(alertKey)}
+          />
+        ) : null}
+      </HeaderActions>
       <ScrollView
         {...reader.scrollProps}
         onScroll={event => {

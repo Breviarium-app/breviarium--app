@@ -4,7 +4,7 @@ import {Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, Vie
 import {Stack, useFocusEffect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {ActionSheet} from '@/components/ActionSheet';
-import {HeaderButton} from '@/components/HeaderButton';
+import {HeaderActions, HeaderButton} from '@/components/HeaderButton';
 import {useHintColor} from '@/components/settings/rows';
 import {createTabbarScrollHandler, useTabbarStore} from '@/components/tabbar/tabbarStore';
 import {useT} from '@/i18n';
@@ -66,12 +66,9 @@ export function BibleScreen() {
 
   return (
     <ScrollView style={{backgroundColor: theme.background}} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-      <Stack.Screen
-        options={{
-          title: t('bible_name'),
-          headerRight: () => <HeaderButton icon="git-network-outline" label={t('escrute.title')} onPress={() => router.push('/diary?section=escrutes' as never)}/>,
-        }}
-      />
+      <HeaderActions title={t('bible_name')}>
+        <HeaderButton icon="git-network-outline" sf="point.3.connected.trianglepath.dotted" label={t('escrute.title')} onPress={() => router.push('/diary?section=escrutes' as never)}/>
+      </HeaderActions>
       <Text style={[styles.eyebrow, {color: theme.primary}]}>{t('bible.eyebrow')}</Text>
       <Text style={[styles.small, {color: hint}]}>{t('bible.books_count', {n: books.length})}</Text>
       <TextInput
@@ -300,17 +297,11 @@ function Chapter({name, chapter, initialVerse}: {name: string; chapter: number; 
 
   return (
     <View style={{flex: 1, backgroundColor: theme.background}}>
-      <Stack.Screen
-        options={{
-          title: `${name} ${chapter}`,
-          headerRight: () => (
-            <View style={{flexDirection: 'row'}}>
-              <HeaderButton icon="ellipsis-vertical" label={t('bible.options')} onPress={() => setOptions(true)}/>
-              <HeaderButton icon="grid-outline" label={t('bible.all_chapters')} onPress={() => router.push(`/bible/${name}` as never)}/>
-            </View>
-          ),
-        }}
-      />
+      <HeaderActions title={`${name} ${chapter}`}>
+        <HeaderButton icon="ellipsis-vertical" sf="ellipsis" label={t('bible.options')} onPress={() => setOptions(true)}/>
+        <HeaderButton icon="grid-outline" sf="square.grid.2x2" label={t('bible.all_chapters')} onPress={() => router.push(`/bible/${name}` as never)}/>
+      </HeaderActions>
+
       <ScrollView
         {...reader.scrollProps}
         onScroll={event => {

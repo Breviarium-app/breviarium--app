@@ -1,3 +1,4 @@
+import {HeaderActions, HeaderButton} from '@/components/HeaderButton';
 import {useCallback, useMemo, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {Stack, useFocusEffect, useLocalSearchParams} from 'expo-router';
@@ -106,22 +107,11 @@ export function DiaryScreen() {
 
   return (
     <ScrollView style={{backgroundColor: theme.background}} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-      <Stack.Screen
-        options={{
-          title: t('diary.title'),
-          headerRight: () =>
-            section === 'diary' ? (
-              <View style={styles.headerButtons}>
-                <Pressable accessibilityRole="button" accessibilityLabel={t('diary.calendar_button')} hitSlop={8} onPress={() => { hapticLight(); setCalendarOpen(true); }}>
-                  <Ionicons name="calendar-outline" size={22} color={theme.primary}/>
-                </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={t('diary.search_button')} hitSlop={8} onPress={toggleSearch}>
-                  <Ionicons name={searchOpen ? 'close-outline' : 'search-outline'} size={22} color={theme.primary}/>
-                </Pressable>
-              </View>
-            ) : null,
-        }}
-      />
+      <HeaderActions title={t('diary.title')}>
+        {section === 'diary' ? <HeaderButton icon="calendar-outline" sf="calendar" label={t('diary.calendar_button')} onPress={() => setCalendarOpen(true)}/> : null}
+        {section === 'diary' ? <HeaderButton icon={searchOpen ? 'close-outline' : 'search-outline'} sf={searchOpen ? 'xmark' : 'magnifyingglass'} label={t('diary.search_button')} onPress={toggleSearch}/> : null}
+      </HeaderActions>
+
 
       <Segmented
         options={[{value: 'diary' as Section, label: t('diary.tab')}, {value: 'escrutes' as Section, label: t('escrute.title')}]}
