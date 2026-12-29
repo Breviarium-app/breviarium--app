@@ -12,23 +12,38 @@ const isBlock = (node: InlineNode) => node.type === 'el' && (node.tag === 'p' ||
  * Inline content next to blocks behaves as in a browser: a block (<p>, <div>) starts on its own line, even right
  * after inline text such as `<small>Se repite la antífona</small><p>...</p>`, and ends with a line break.
  */
-const render = (nodes: InlineNode[], unit: number, keyPrefix = ''): ReactNode[] => {
+/** Drops the trailing space of the last string, as a browser does at the end of a line */
+const trimEnd = (out: ReactNode[]) => {
+  const last = out[out.length - 1];
+  if (typeof last === 'string') out[out.length - 1] = last.replace(/ $/, '');
+};
+
+const render = (nodes: InlineNode[], unit: number, keyPrefix = '', startsLine = true): ReactNode[] => {
   const out: ReactNode[] = [];
-  let openLine = false; // Inline content is on the current line, so a block must break first
+  let openLine = !startsLine; // Inline content is on the current line, so a block must break first
   nodes.forEach((node, index) => {
     const key = `${keyPrefix}${index}`;
     if (node.type === 'text') {
-      out.push(node.value);
-      if (node.value.trim()) openLine = true;
+      // Whitespace collapses as in a browser and is dropped at the start of a line
+      let value = node.value.replace(/\s+/g, ' ');
+      if (!openLine) value = value.replace(/^ /, '');
+      if (!value) return;
+      out.push(value);
+      openLine = true;
       return;
     }
     if (node.type === 'br') {
+      trimEnd(out);
       out.push('\n');
       openLine = false;
       return;
     }
-    if (isBlock(node) && openLine) out.push('\n');
-    const children = render(node.children, unit, `${key}.`);
+    if (isBlock(node) && openLine) {
+      trimEnd(out);
+      out.push('\n');
+    }
+    const children = render(node.children, unit, `${key}.`, isBlock(node) || !openLine);
+    if (isBlock(node)) trimEnd(children);
     // Rubric colour applies to any element, small ones included
     const color = node.className?.split(' ').includes('title-color') ? {color: RUBRIC_COLOR} : undefined;
     switch (node.tag) {
