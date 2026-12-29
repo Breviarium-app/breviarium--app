@@ -1,4 +1,5 @@
 import {GlassSurface, HAS_GLASS} from '@/components/GlassSurface';
+import {NATIVE_TABS} from '@/components/tabbar/nativeTabs';
 import {Select} from '@/components/Select';
 import {useEffect, useState} from 'react';
 import {Modal, Pressable, StyleSheet, Text, View} from 'react-native';
@@ -37,7 +38,7 @@ export function ReaderOverlay({speech: withSpeech = true}: {/** False on pages w
   // of the bottom line, so the controls come down to that same line and keep clear of it; the flat bar slides away.
   const lift = useAnimatedStyle(() => {
     const timing = {duration: 260};
-    if (HAS_GLASS) return {bottom: withTiming(insets.bottom + (tabbarVisible ? 96 : 8), timing), left: withTiming(tabbarVisible ? 12 : COLLAPSED_TAB_WIDTH, timing)};
+    if (NATIVE_TABS) return {bottom: withTiming(insets.bottom + (tabbarVisible ? 96 : 8), timing), left: withTiming(tabbarVisible ? 12 : COLLAPSED_TAB_WIDTH, timing)};
     return {transform: [{translateY: withTiming(tabbarVisible ? 0 : 76, {duration: 220})}]};
   }, [tabbarVisible, insets.bottom]);
   if (!reader) return null;
@@ -54,7 +55,7 @@ export function ReaderOverlay({speech: withSpeech = true}: {/** False on pages w
   );
 
   return (
-    <Animated.View pointerEvents="box-none" style={[styles.host, HAS_GLASS ? null : {bottom: insets.bottom + 96}, lift]}>
+    <Animated.View pointerEvents="box-none" style={[styles.host, NATIVE_TABS ? null : {bottom: insets.bottom + 96}, lift]}>
       {/* While reading, the settings button takes the auto-scroll button's place */}
       {isShown && !isActive && settings.ttsFloatingButton ? fab('headset-outline', t('tts.start'), reader.speech.toggle) : null}
       {isActive ? (
