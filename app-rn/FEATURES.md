@@ -118,7 +118,7 @@ Legend: `[x]` ported · `[~]` partial (note says what is missing) · `[ ]` not s
 
 - [x] Backend client (session, refresh lock, sign out hook)
 - [x] Profile page: identity card, details edit (name, country, city), verify email, change password, newsletter, logout
-- [~] Login, signup, add password to a Google-only account done. Google sign-in button is hidden until a native Google library is wired (`googleSignIn.ts` is a stub)
+- [x] Login, signup, add password to a Google-only account, Google sign-in (native via `@react-native-google-signin`, web via popup; hidden without `EXPO_PUBLIC_GOOGLE_CLIENT_ID`; untested against real Google clients)
 - [x] Sync on sign in: settings, alerts, intentions, diary, prayer log, escrutes
 
 ## 13. Other
@@ -135,7 +135,7 @@ Legend: `[x]` ported · `[~]` partial (note says what is missing) · `[ ]` not s
 ## 14. Housekeeping before deleting the Vue app
 
 - [x] `.env.example` for app-rn
-- [ ] App icon, splash, Android adaptive icon, notification icons
+- [x] App icon, splash, Android adaptive icon, notification icon, favicon
 - [ ] Fastlane / CI / `deploy/` scripts pointing at the Expo project
 - [ ] Release notes entry for the rewrite
 - [ ] Manual QA on web, iOS (with and without Liquid Glass) and Android

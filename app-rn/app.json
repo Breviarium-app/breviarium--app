@@ -52,7 +52,8 @@
           "icon": "./assets/notification-icon.png",
           "color": "#be4747"
         }
-      ]
+      ],
+      "expo-web-browser"
     ],
     "scheme": "breviarium",
     "experiments": {

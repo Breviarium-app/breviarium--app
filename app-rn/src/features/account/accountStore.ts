@@ -185,7 +185,7 @@ export const useAccountStore = create<AccountState>((set, get) => {
       return applySignedIn(await api.logIn(input));
     },
     continueWithGoogle,
-    /** Resolves on native; on web the page redirects, and init() finishes the job after it comes back. */
+    /** Does nothing when the person closes the Google sheet or popup without choosing an account. */
     async signInWithGoogleAndContinue(locale = 'es') {
       const result = await signInWithGoogle();
       if (result) await continueWithGoogle(result.idToken, locale, result.pictureUrl);
