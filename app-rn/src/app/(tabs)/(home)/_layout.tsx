@@ -1,4 +1,4 @@
-import {Stack} from 'expo-router';
+import {AppStack as Stack} from '@/components/AppStack';
 import {useStackOptions} from '@/lib/useStackOptions';
 
 // Deep links into a prayer still have Home underneath, so "back" lands on it

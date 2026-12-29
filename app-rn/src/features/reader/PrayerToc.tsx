@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
-import {Platform, Pressable, StyleSheet, View} from 'react-native';
-import Animated, {FadeIn, FadeInRight, FadeOut, FadeOutRight, useAnimatedStyle, withTiming} from 'react-native-reanimated';
+import {Platform, Pressable, StyleSheet, Text, View} from 'react-native';
+import Animated, {useAnimatedStyle, useSharedValue, withTiming} from 'react-native-reanimated';
 import {useT} from '@/i18n';
 import {hapticLight} from '@/lib/haptics';
 import {fonts} from '@/theme/themes';
@@ -61,6 +61,10 @@ export function PrayerToc() {
     onPointerLeave: () => { leaveTimer.current = setTimeout(() => setOpen(false), 200); },
   } : null;
 
+  // The card behind the names grows out of the rail from its right edge while it fades in
+  const progress = useSharedValue(0);
+  useEffect(() => { progress.value = withTiming(open ? 1 : 0, {duration: open ? 220 : 160}); }, [open, progress]);
+  const panelStyle = useAnimatedStyle(() => ({opacity: progress.value, transform: [{translateX: (1 - progress.value) * 24}, {scaleX: 0.7 + progress.value * 0.3}]}));
   const style = useAnimatedStyle(() => ({opacity: withTiming(hidden ? 0 : 1, {duration: 180}), transform: [{translateX: withTiming(hidden ? 24 : 0, {duration: 180})}]}), [hidden]);
   if (!reader || entries.length < MIN_ENTRIES) return null;
 
@@ -80,7 +84,7 @@ export function PrayerToc() {
           // While collapsed the ticks are too small to hit on purpose: the first tap only opens the rail
           onPress={() => { hapticLight(); setOpen(true); }}
           style={styles.list}>
-          {open ? <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(120)} style={[styles.panel, {backgroundColor: theme.card, borderColor: theme.border}]}/> : null}
+          <Animated.View pointerEvents="none" style={[styles.panel, panelStyle, {backgroundColor: theme.card, borderColor: theme.border}]}/>
           {entries.map((entry, index) => (
             <Pressable
               key={entry.id}
@@ -89,9 +93,7 @@ export function PrayerToc() {
               disabled={!open}
               onPress={() => go(entry.y)}
               style={styles.row}>
-              {open ? (
-                <Animated.Text entering={FadeInRight.duration(180).delay(index * 12)} exiting={FadeOutRight.duration(100)} numberOfLines={1} style={[styles.label, {color: index === active ? theme.primary : theme.text}]}>{entry.label}</Animated.Text>
-              ) : null}
+              {open ? <Text numberOfLines={1} style={[styles.label, {color: index === active ? theme.primary : theme.text}]}>{entry.label}</Text> : null}
               <View style={[styles.tick, {backgroundColor: index === active ? theme.primary : theme.tabIcon, width: index === active ? 18 : 12, opacity: index === active ? 1 : 0.5}]}/>
             </Pressable>
           ))}
