@@ -1,5 +1,6 @@
+import {AppSwitch} from '@/components/AppSwitch';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View} from 'react-native';
+import {Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {Stack, useFocusEffect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {ActionSheet} from '@/components/ActionSheet';
@@ -374,10 +375,9 @@ function Chapter({name, chapter, initialVerse}: {name: string; chapter: number; 
         <View style={[styles.popover, {backgroundColor: theme.background, borderColor: theme.border}]}>
           <View style={styles.optionRow}>
             <Text style={{flex: 1, color: theme.text, fontFamily: fonts.regular, fontSize: 15}}>{t('settings.show_cross_references')}</Text>
-            <Switch
+            <AppSwitch
               accessibilityLabel={t('settings.show_cross_references')}
               value={showCrossReferences}
-              trackColor={{true: theme.primary}}
               onValueChange={value => {
                 hapticLight();
                 update({showCrossReferences: value});

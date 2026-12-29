@@ -1,5 +1,6 @@
+import {AppSwitch} from '@/components/AppSwitch';
 import {type ReactNode} from 'react';
-import {Image, Pressable, StyleSheet, Switch, Text, View} from 'react-native';
+import {Image, Pressable, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {hapticLight} from '@/lib/haptics';
 import {fonts} from '@/theme/themes';
@@ -50,7 +51,7 @@ export function SettingToggle({label, hint, value, disabled, onChange}: TogglePr
         <Text style={[styles.label, {color: theme.text}]}>{label}</Text>
         {hint ? <Hint>{hint}</Hint> : null}
       </View>
-      <Switch
+      <AppSwitch
         accessibilityLabel={label}
         disabled={disabled}
         value={value}
@@ -58,7 +59,6 @@ export function SettingToggle({label, hint, value, disabled, onChange}: TogglePr
           hapticLight();
           onChange(next);
         }}
-        trackColor={{true: theme.primary}}
       />
     </View>
   );

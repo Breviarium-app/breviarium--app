@@ -1,5 +1,6 @@
+import {AppSwitch} from '@/components/AppSwitch';
 import {useEffect} from 'react';
-import {Platform, Pressable, StyleSheet, Switch, Text, View} from 'react-native';
+import {Platform, Pressable, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {Hint} from '@/components/settings/rows';
 import {TimeField} from '@/components/TimeField';
@@ -83,7 +84,7 @@ function AlertRow({label, hint, enabled, time, timeLabel, onEnabled, onTime}: Ro
         {hint ? <Hint>{hint}</Hint> : null}
       </View>
       <TimeField value={time} label={timeLabel} onChange={onTime}/>
-      <Switch accessibilityLabel={label} value={enabled} onValueChange={onEnabled} trackColor={{true: theme.primary}}/>
+      <AppSwitch accessibilityLabel={label} value={enabled} onValueChange={onEnabled}/>
     </View>
   );
 }

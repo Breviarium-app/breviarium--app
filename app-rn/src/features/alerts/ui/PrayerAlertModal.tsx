@@ -1,4 +1,5 @@
-import {Modal, Pressable, StyleSheet, Switch, Text, View} from 'react-native';
+import {AppSwitch} from '@/components/AppSwitch';
+import {Modal, Pressable, StyleSheet, Text, View} from 'react-native';
 import {useRouter} from 'expo-router';
 import {Hint} from '@/components/settings/rows';
 import {TimeField} from '@/components/TimeField';
@@ -36,7 +37,7 @@ export function PrayerAlertModal({alertKey, onClose}: {alertKey: AlertKey | null
                 {alertKey === 'angelus' ? <Hint>{t('alerts.hints.angelus')}</Hint> : null}
               </View>
               <TimeField value={store.alerts[alertKey].time} label={t('alerts.time_of', {prayer: prayerName})} onChange={time => setTime(alertKey, time)}/>
-              <Switch accessibilityLabel={prayerName} value={store.alerts[alertKey].enabled} onValueChange={value => setEnabled(alertKey, value)} trackColor={{true: theme.primary}}/>
+              <AppSwitch accessibilityLabel={prayerName} value={store.alerts[alertKey].enabled} onValueChange={value => setEnabled(alertKey, value)}/>
             </View>
             <View style={styles.actions}>
               <Pressable accessibilityRole="button" onPress={openSettings} style={styles.button}>

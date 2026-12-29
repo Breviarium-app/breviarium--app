@@ -1,3 +1,4 @@
+import {Select} from '@/components/Select';
 import {useEffect, useState} from 'react';
 import {Modal, Pressable, StyleSheet, Text, View} from 'react-native';
 import Slider from '@react-native-community/slider';
@@ -125,22 +126,12 @@ function SpeechSettingsSheet({visible, onClose}: {visible: boolean; onClose: () 
           onSlidingComplete={value => update({ttsPitch: Number(value.toFixed(1))})}
         />
         <Text style={[styles.rowLabel, {color: theme.text}]}>{t('settings.tts_voice')}</Text>
-        <View style={{gap: 6}}>
-          {[{value: '', label: t('settings.tts_voice_default')}, ...voices].map(voice => {
-            const active = ttsVoice === voice.value;
-            return (
-              <Pressable
-                key={voice.value || 'default'}
-                accessibilityRole="radio"
-                accessibilityState={{checked: active}}
-                onPress={() => { hapticLight(); update({ttsVoice: voice.value}); }}
-                style={[styles.voice, {borderColor: active ? theme.primary : theme.border}]}>
-                <Text numberOfLines={1} style={{flex: 1, color: theme.text, fontFamily: fonts.regular}}>{voice.label}</Text>
-                {active ? <Ionicons name="checkmark" size={18} color={theme.primary}/> : null}
-              </Pressable>
-            );
-          })}
-        </View>
+        <Select
+          label={t('settings.tts_voice')}
+          value={ttsVoice}
+          options={[{value: '', label: t('settings.tts_voice_default')}, ...voices]}
+          onChange={value => update({ttsVoice: value})}
+        />
         <Text style={[styles.hint, {color: theme.text}]}>{t('tts.voice_hint')}</Text>
       </View>
     </Modal>
