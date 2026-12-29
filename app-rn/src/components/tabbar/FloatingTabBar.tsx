@@ -31,7 +31,7 @@ export function FloatingTabsLayout() {
 
   const style = useAnimatedStyle(() => ({
     opacity: withTiming(visible ? 1 : 0, {duration: 200}),
-    transform: [{translateY: withSpring(visible ? 0 : 90 + insets.bottom, {damping: 22, stiffness: 220})}],
+    transform: [{translateY: withSpring(visible ? 0 : 90 + insets.bottom, {damping: 30, stiffness: 300, mass: 1})}],
   }), [visible, insets.bottom]);
 
   return (
