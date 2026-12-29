@@ -36,7 +36,7 @@ export function ReaderOverlay({speech: withSpeech = true}: {/** False on pages w
 
   // The system bar collapses into a small circle at the left of the bottom line: the controls come down to that
   // line and keep clear of it. The flat bar of the other platforms slides away with the scroll instead.
-  const native = nativeTabsClearance(insets.bottom);
+  const native = nativeTabsClearance(insets.bottom, !tabbarVisible);
   const lift = useAnimatedStyle(() => {
     if (NATIVE_TABS) {
       const timing = {duration: 260};

@@ -26,7 +26,7 @@ export function CrossReferenceTrail({onSelect}: {onSelect: (position: number) =>
       entering={FadeInDown.duration(200)}
       exiting={FadeOutDown.duration(150)}
       accessibilityLabel={t('bible.trail_title')}
-      style={[styles.trail, {borderColor: theme.border, bottom: NATIVE_TABS ? nativeTabsClearance(insets.bottom).panels : insets.bottom + (tabbarVisible ? 92 : 16)}]}>
+      style={[styles.trail, {borderColor: theme.border, bottom: NATIVE_TABS ? nativeTabsClearance(insets.bottom, !tabbarVisible).panels : insets.bottom + (tabbarVisible ? 92 : 16)}]}>
       <GlassSurface pointerEvents="none" style={styles.glass} fallbackColor={theme.background}/>
       <View style={styles.header}>
         <Pressable

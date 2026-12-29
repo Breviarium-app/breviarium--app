@@ -7,21 +7,22 @@ import {Platform} from 'react-native';
  */
 export const NATIVE_TABS = Platform.OS === 'ios' && Number.parseInt(String(Platform.Version), 10) >= 26;
 
-/**
- * Inside a native tabs screen the safe area bottom inset already includes the tab bar (about 83pt while it is
- * open, less once it collapses into its circle), so floating elements are placed relative to it and need no
- * scroll heuristics to know where the bar is.
- */
 const COLLAPSED_BELOW = 50;
+const OPEN_BAR_HEIGHT = 83;
 
-export function nativeTabsClearance(insetBottom: number) {
-  const collapsed = insetBottom < COLLAPSED_BELOW;
+/**
+ * `scrollHidden` is the scroll-direction guess (the bar collapses on scroll down); the safe area inset is a second
+ * signal for when the bar collapses without our scroll handler seeing it. Either one means collapsed.
+ */
+export function nativeTabsClearance(insetBottom: number, scrollHidden = false) {
+  const collapsed = scrollHidden || insetBottom < COLLAPSED_BELOW;
+  const open = Math.max(insetBottom, OPEN_BAR_HEIGHT) + 12;
   return {
     collapsed,
     /** Bottom offset for small controls that sit above an open bar, or on the line of the collapsed circle */
-    controls: collapsed ? 16 : insetBottom + 12,
+    controls: collapsed ? 16 : open,
     /** Bottom offset for wide panels, which stay above the collapsed circle as well */
-    panels: collapsed ? 76 : insetBottom + 12,
+    panels: collapsed ? 76 : open,
   };
 }
 
