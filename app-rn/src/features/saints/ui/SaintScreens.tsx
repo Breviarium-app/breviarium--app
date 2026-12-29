@@ -3,6 +3,7 @@ import {useMemo, useState} from 'react';
 import {Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {Stack, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
+import {HeaderActions, HeaderButton} from '@/components/HeaderButton';
 import {useHintColor} from '@/components/settings/rows';
 import {useT} from '@/i18n';
 import {useSettings} from '@/features/settings/settingsStore';
@@ -13,8 +14,6 @@ import {sanctus, type SaintInfo} from '../sanctus';
 import {findSaint, formatFeastDay, getSaintsOfMonthDay, normalizeSearch, saintPath, searchSaints, totalSaints} from '../search';
 
 const SEARCH_LIMIT = 50;
-// Other saints of the day stay collapsed under this count, behind a "show all" toggle
-const DAY_SAINTS_COLLAPSED_COUNT = 3;
 
 function useFacts(saint: SaintInfo | undefined) {
   const {t} = useT();
@@ -80,11 +79,10 @@ export function SaintScreen({date}: {date: Date}) {
   const selected = useMemo(() => sanctus.getSaint(date), [date]);
   const saintsOfDay = useMemo(() => sanctus.getSaintsOfDay(date), [date]);
   const others = saintsOfDay.filter(saint => saint.name !== selected?.name);
-  const [expanded, setExpanded] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const canCollapse = others.length > DAY_SAINTS_COLLAPSED_COUNT;
   const results = useMemo(() => searchSaints(query), [query]);
-  const searching = normalizeSearch(query).length > 0;
+  const searching = searchOpen && normalizeSearch(query).length > 0;
   const n = (value: number) => new Intl.NumberFormat(locale).format(value);
 
   const open = (saint: SaintInfo) => {
@@ -94,20 +92,53 @@ export function SaintScreen({date}: {date: Date}) {
 
   return (
     <ScrollView style={{backgroundColor: theme.background}} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-      <Stack.Screen options={{title: t('saints.title')}}/>
+      <HeaderActions title={t('saints.title')}>
+        <HeaderButton
+          icon={searchOpen ? 'close' : 'search'}
+          sf={searchOpen ? 'xmark' : 'magnifyingglass'}
+          label={t(searchOpen ? 'close' : 'saints.search_title')}
+          onPress={() => { setSearchOpen(open => !open); setQuery(''); }}
+        />
+      </HeaderActions>
+      {searchOpen ? (
+        <TextInput
+          autoFocus
+          value={query}
+          onChangeText={setQuery}
+          placeholder={t('saints.search_placeholder')}
+          placeholderTextColor={hint}
+          returnKeyType="search"
+          clearButtonMode="while-editing"
+          autoCorrect={false}
+          style={[styles.search, {backgroundColor: theme.card, color: theme.text, marginBottom: 14}]}
+        />
+      ) : null}
+      {searching ? (
+        <View style={{gap: 10}}>
+          {results.length === 0 ? (
+            <Text accessibilityRole="alert" style={[styles.small, {color: hint}]}>{t('saints.no_results', {query: query.trim()})}</Text>
+          ) : (
+            <>
+              <Text style={[styles.small, {color: hint}]}>
+                {results.length > SEARCH_LIMIT
+                  ? t('saints.results_limited', {shown: SEARCH_LIMIT, n: n(results.length)})
+                  : t('saints.results_count', {n: results.length})}
+              </Text>
+              <SaintList saints={results.slice(0, SEARCH_LIMIT)} showDate onSelect={open}/>
+            </>
+          )}
+        </View>
+      ) : (
+      <>
+      {searchOpen ? <Text style={[styles.small, {color: hint, marginBottom: 14}]}>{t('saints.search_hint', {n: n(totalSaints())})}</Text> : null}
       {selected ? (
         <View style={[styles.card, {backgroundColor: theme.card}]}>
           <Text style={[styles.eyebrow, {color: theme.primary}]}>{t('saints.of_the_day')} · {formatFeastDay(selected.month, selected.day, locale)}</Text>
           <Pressable accessibilityRole="link" onPress={() => open(selected)}>
             <Text accessibilityRole="header" style={[styles.name, {color: theme.text}]}>{selected.name}</Text>
           </Pressable>
-          <FactChips facts={[
-            {label: t('saints.birth'), value: selected.birth},
-            {label: t('saints.death'), value: selected.dead},
-            {label: t('saints.meaning'), value: selected.meaning},
-          ].filter(fact => fact.value)}/>
           {selected.description
-            ? <Text style={[styles.body, {color: theme.text}]}>{selected.description}</Text>
+            ? <Text numberOfLines={5} style={[styles.body, {color: theme.text}]}>{selected.description}</Text>
             : <Text style={[styles.body, {color: hint, fontFamily: fonts.italic}]}>{t('saints.no_bio')}</Text>}
           <Pressable accessibilityRole="button" onPress={() => open(selected)} style={styles.details}>
             <Text style={{color: theme.primary, fontFamily: fonts.bold}}>{t('saints.view_details')}</Text>
@@ -122,43 +153,12 @@ export function SaintScreen({date}: {date: Date}) {
             <Ionicons name="people-outline" size={18} color={theme.text}/>
             <Text accessibilityRole="header" style={[styles.sectionText, {color: theme.text}]}>{t('saints.day_saints', {n: others.length})}</Text>
           </View>
-          <SaintList saints={canCollapse && !expanded ? others.slice(0, DAY_SAINTS_COLLAPSED_COUNT) : others} onSelect={open}/>
-          {canCollapse ? (
-            <Pressable accessibilityRole="button" onPress={() => { hapticLight(); setExpanded(value => !value); }} style={styles.toggle}>
-              <Text style={{color: theme.primary, fontFamily: fonts.bold}}>{expanded ? t('saints.show_less_day_saints') : t('saints.show_all_day_saints')}</Text>
-              <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={16} color={theme.primary}/>
-            </Pressable>
-          ) : null}
+          <SaintList saints={others} onSelect={open}/>
         </View>
       ) : null}
 
-      <View style={{marginTop: 24, gap: 10}}>
-        <Text accessibilityRole="header" style={[styles.sectionText, {color: theme.text}]}>{t('saints.search_title')}</Text>
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder={t('saints.search_placeholder')}
-          placeholderTextColor={hint}
-          returnKeyType="search"
-          clearButtonMode="while-editing"
-          autoCorrect={false}
-          style={[styles.search, {backgroundColor: theme.card, color: theme.text}]}
-        />
-        {!searching ? (
-          <Text style={[styles.small, {color: hint}]}>{t('saints.search_hint', {n: n(totalSaints())})}</Text>
-        ) : results.length === 0 ? (
-          <Text accessibilityRole="alert" style={[styles.small, {color: hint}]}>{t('saints.no_results', {query: query.trim()})}</Text>
-        ) : (
-          <>
-            <Text style={[styles.small, {color: hint}]}>
-              {results.length > SEARCH_LIMIT
-                ? t('saints.results_limited', {shown: SEARCH_LIMIT, n: n(results.length)})
-                : t('saints.results_count', {n: results.length})}
-            </Text>
-            <SaintList saints={results.slice(0, SEARCH_LIMIT)} showDate onSelect={open}/>
-          </>
-        )}
-      </View>
+      </>
+      )}
       <Footer/>
     </ScrollView>
   );
