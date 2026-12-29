@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {Platform, Pressable, StyleSheet, Text, View} from 'react-native';
 import Animated, {useAnimatedStyle, withTiming} from 'react-native-reanimated';
 import {useT} from '@/i18n';
 import {hapticLight} from '@/lib/haptics';
@@ -57,6 +57,13 @@ export function PrayerToc() {
   const style = useAnimatedStyle(() => ({opacity: withTiming(hidden ? 0 : 1, {duration: 180}), transform: [{translateX: withTiming(hidden ? 24 : 0, {duration: 180})}]}), [hidden]);
   if (!reader || entries.length < MIN_ENTRIES) return null;
 
+  // On the web the rail opens while the pointer is over it, a beat of grace on the way out so it doesn't flicker
+  const leaveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const hover = Platform.OS === 'web' ? {
+    onPointerEnter: () => { clearTimeout(leaveTimer.current); setOpen(true); },
+    onPointerLeave: () => { leaveTimer.current = setTimeout(() => setOpen(false), 200); },
+  } : null;
+
   const go = (y: number) => {
     hapticLight();
     reader.scrollToY(y - 70);
@@ -66,7 +73,7 @@ export function PrayerToc() {
   return (
     <>
       {open ? <Pressable accessibilityLabel={t('close')} style={StyleSheet.absoluteFill} onPress={() => setOpen(false)}/> : null}
-      <Animated.View pointerEvents={hidden ? 'none' : 'box-none'} accessibilityLabel={t('toc.title')} style={[styles.rail, style]}>
+      <Animated.View pointerEvents={hidden ? 'none' : 'box-none'} accessibilityLabel={t('toc.title')} style={[styles.rail, style]} {...hover}>
         <Pressable
           accessibilityRole="button"
           disabled={open}
